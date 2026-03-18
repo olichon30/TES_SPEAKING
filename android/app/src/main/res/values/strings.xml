@@ -1,7 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-    <string name="app_name">TES Speaking</string>
-    <string name="title_activity_main">TES Speaking</string>
-    <string name="package_name">com.tes.speaking</string>
-    <string name="custom_url_scheme">com.tes.speaking</string>
-</resources>
