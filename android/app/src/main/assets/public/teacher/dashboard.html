@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>학생 학습 현황 - TES Speaking</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <style>
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            font-size: 0.95rem;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-card .number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-card .label {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+        }
+
+        .student-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .student-card {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .student-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .student-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--primary-pale);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .student-info {
+            flex: 1;
+        }
+
+        .student-name {
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 1rem;
+        }
+
+        .student-meta {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+            margin-top: 2px;
+        }
+
+        .student-status {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        .recording-badge {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .recording-badge.has-recording {
+            background: #DCFCE7;
+            color: #16A34A;
+        }
+
+        .recording-badge.no-recording {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
+
+        .last-activity {
+            font-size: 0.75rem;
+            color: var(--text-light);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-gray);
+        }
+
+        .academy-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(135deg, var(--primary), #6D28D9);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logout-btn {
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 6px 10px;
+            cursor: pointer;
+            color: var(--text-gray);
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .logout-btn:hover {
+            background: #FEE2E2;
+            color: #DC2626;
+            border-color: #FECACA;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .filter-tab {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: none;
+            background: var(--bg-light);
+            color: var(--text-gray);
+            font-size: 0.85rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .filter-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+    </style>
+    <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png">
+    <link rel="apple-touch-icon" href="../favicon.png">
+    <link rel="manifest" href="../manifest.json">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div>
+                <h1 class="header-title">학생 학습 현황</h1>
+                <span class="academy-badge" id="academyBadge" style="display:none;">
+                    <i class="ti ti-building"></i>
+                    <span id="academyName"></span>
+                </span>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="refreshData()"><i class="ti ti-refresh"></i></button>
+                <a href="mypage.html" class="logout-btn" style="text-decoration:none;">
+                    <i class="ti ti-user-circle"></i> 마이페이지
+                </a>
+            </div>
+        </header>
+
+        <div class="content-area" style="padding-bottom: 20px;">
+            <!-- Quick Menu (moved to top) -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px;">
+                <a href="students.html" style="text-decoration: none;">
+                    <div
+                        style="background: var(--bg-white); border-radius: var(--radius-lg); padding: 16px; text-align: center; box-shadow: var(--shadow-sm);">
+                        <i class="ti ti-users" style="font-size: 1.5rem; color: var(--primary);"></i>
+                        <p style="margin: 8px 0 0; font-size: 0.8rem; color: var(--text-dark);">학생 관리</p>
+                    </div>
+                </a>
+                <a href="textbooks.html" style="text-decoration: none;">
+                    <div
+                        style="background: var(--bg-white); border-radius: var(--radius-lg); padding: 16px; text-align: center; box-shadow: var(--shadow-sm);">
+                        <i class="ti ti-book" style="font-size: 1.5rem; color: #10B981;"></i>
+                        <p style="margin: 8px 0 0; font-size: 0.8rem; color: var(--text-dark);">교재 관리</p>
+                    </div>
+                </a>
+                <a href="classes.html" style="text-decoration: none;">
+                    <div
+                        style="background: var(--bg-white); border-radius: var(--radius-lg); padding: 16px; text-align: center; box-shadow: var(--shadow-sm);">
+                        <i class="ti ti-school" style="font-size: 1.5rem; color: #8B5CF6;"></i>
+                        <p style="margin: 8px 0 0; font-size: 0.8rem; color: var(--text-dark);">학습반</p>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Stats (moved below menu) -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="number" id="totalStudents">0</div>
+                    <div class="label">전체 학생</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" id="recordedStudents">0</div>
+                    <div class="label">녹화 완료</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" id="todayRecordings">0</div>
+                    <div class="label">오늘 녹화</div>
+                </div>
+            </div>
+
+            <!-- Search -->
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="학생 이름 검색..." oninput="filterStudents()">
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="filter-tabs">
+                <button class="filter-tab active" data-filter="all" onclick="setFilter('all')">전체</button>
+                <button class="filter-tab" data-filter="recorded" onclick="setFilter('recorded')">녹화 있음</button>
+                <button class="filter-tab" data-filter="not-recorded" onclick="setFilter('not-recorded')">녹화 없음</button>
+            </div>
+
+            <!-- Student List -->
+            <div class="student-list" id="studentList">
+                <div class="empty-state">
+                    <i class="ti ti-loader" style="font-size: 2rem; animation: spin 1s linear infinite;"></i>
+                    <p>학생 정보 불러오는 중...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/supabase.js"></script>
+    <script>
+        let allStudents = [];
+        let studentRecordings = {};
+        let currentFilter = 'all';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Auth guard: check teacher session
+            const { data: session } = await getTeacherSession();
+            // console.log('🔍 Dashboard Auth Check:', session); // Debug
+
+            if (!session || !session.user) {
+                console.log('❌ No session, redirecting to login');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Academy context check
+            const academy = getCurrentAcademy();
+            if (!academy) {
+                window.location.href = 'academy-setup.html';
+                return;
+            }
+
+            // Show academy badge
+            document.getElementById('academyName').textContent = academy.name;
+            document.getElementById('academyBadge').style.display = 'inline-flex';
+
+            await loadDashboardData();
+        });
+
+        async function handleLogout() {
+            if (confirm('로그아웃 하시겠습니까?')) {
+                await teacherLogout();
+                sessionStorage.removeItem('currentAcademy');
+                window.location.href = 'login.html';
+            }
+        }
+
+        async function loadDashboardData() {
+            try {
+                console.log('📊 Loading dashboard data...');
+
+                const client = await getSupabase();
+                console.log('📊 Supabase client:', client ? 'OK' : 'FAILED');
+
+                if (!client) {
+                    document.getElementById('studentList').innerHTML = `
+                        <div class="empty-state">
+                            <p>데이터베이스 연결 실패</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Get students (filtered by academy via getStudents)
+                const { data: students, error } = await getStudents();
+
+                console.log('📊 Students query result:', { students, error });
+
+                if (error) {
+                    console.error('📊 Students query error:', error);
+                    throw error;
+                }
+
+                allStudents = (students || []).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+                console.log('📊 Total students:', allStudents.length);
+
+                // Get recordings for each student
+                for (const student of allStudents) {
+                    const { data: files, error: filesError } = await client
+                        .storage
+                        .from('recordings')
+                        .list(student.id, { limit: 100 });
+
+                    console.log(`📊 Recordings for ${student.name}:`, files?.length || 0);
+
+                    const recordings = (files || []).filter(f => f.name.endsWith('.webm'));
+                    studentRecordings[student.id] = recordings;
+                }
+
+                updateStats();
+                renderStudents();
+
+            } catch (e) {
+                console.error('📊 Dashboard load error:', e);
+                document.getElementById('studentList').innerHTML = `
+                    <div class="empty-state">
+                        <p>데이터를 불러오는데 실패했습니다</p>
+                        <p style="font-size: 0.8rem; color: var(--text-light);">${e.message || e}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function updateStats() {
+            const total = allStudents.length;
+            const recorded = allStudents.filter(s => (studentRecordings[s.id] || []).length > 0).length;
+
+            // Count today's recordings
+            const today = new Date().toDateString();
+            let todayCount = 0;
+            for (const studentId in studentRecordings) {
+                for (const rec of studentRecordings[studentId]) {
+                    if (rec.created_at && new Date(rec.created_at).toDateString() === today) {
+                        todayCount++;
+                    }
+                }
+            }
+
+            document.getElementById('totalStudents').textContent = total;
+            document.getElementById('recordedStudents').textContent = recorded;
+            document.getElementById('todayRecordings').textContent = todayCount;
+        }
+
+        function renderStudents() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const list = document.getElementById('studentList');
+
+            let filtered = allStudents.filter(s => {
+                const matchesSearch = s.name.toLowerCase().includes(searchTerm);
+                const hasRecording = (studentRecordings[s.id] || []).length > 0;
+
+                if (currentFilter === 'recorded' && !hasRecording) return false;
+                if (currentFilter === 'not-recorded' && hasRecording) return false;
+
+                return matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                const isEmptyDatabase = allStudents.length === 0;
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <i class="ti ti-users-group" style="font-size: 3rem; color: var(--text-light);"></i>
+                        <p>${isEmptyDatabase ? '아직 등록된 학생이 없습니다' : '검색 결과가 없습니다'}</p>
+                        ${isEmptyDatabase ? '<p style="font-size: 0.85rem; color: var(--text-gray);">학생이 앱에 로그인하면 자동으로 등록됩니다</p>' : ''}
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = filtered.map(student => {
+                const recordings = studentRecordings[student.id] || [];
+                const hasRecording = recordings.length > 0;
+                const lastRecording = recordings.sort((a, b) =>
+                    new Date(b.created_at || 0) - new Date(a.created_at || 0)
+                )[0];
+
+                const lastDate = lastRecording?.created_at
+                    ? new Date(lastRecording.created_at).toLocaleDateString('ko-KR', {
+                        month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+                    })
+                    : '-';
+
+                const initial = student.name.charAt(0);
+
+                return `
+                    <div class="student-card" onclick="viewStudentRecordings('${student.id}', '${student.name}')">
+                        <div class="student-avatar">${initial}</div>
+                        <div class="student-info">
+                            <div class="student-name">${student.name}</div>
+                            <div class="student-meta">${student.grade || ''} · 녹화 ${recordings.length}개</div>
+                        </div>
+                        <div class="student-status">
+                            <span class="recording-badge ${hasRecording ? 'has-recording' : 'no-recording'}">
+                                <i class="ti ti-${hasRecording ? 'video' : 'video-off'}"></i>
+                                ${hasRecording ? '녹화 있음' : '녹화 없음'}
+                            </span>
+                            <span class="last-activity">${lastDate}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterStudents() {
+            renderStudents();
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.filter === filter);
+            });
+            renderStudents();
+        }
+
+        function viewStudentRecordings(studentId, studentName) {
+            sessionStorage.setItem('viewingStudentId', studentId);
+            sessionStorage.setItem('viewingStudentName', studentName);
+            window.location.href = 'student-recordings.html';
+        }
+
+        function refreshData() {
+            document.getElementById('studentList').innerHTML = `
+                <div class="empty-state">
+                    <i class="ti ti-loader" style="font-size: 2rem; animation: spin 1s linear infinite;"></i>
+                    <p>새로고침 중...</p>
+                </div>
+            `;
+            loadDashboardData();
+        }
+    </script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('../service-worker.js')
+                    .then(reg => console.log('SW registered'))
+                    .catch(err => console.log('SW registration failed: ', err));
+            });
+        }
+    </script>
+</body>
+
+</html>
