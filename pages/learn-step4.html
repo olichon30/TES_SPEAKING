@@ -119,10 +119,9 @@
         </div>
 
         <!-- Action Buttons -->
-        <div class="action-buttons hidden" id="actionButtons">
-            <button class="btn btn-secondary" onclick="retryRecording()">다시 녹화</button>
-            <button class="btn btn-secondary" onclick="saveRecording()">녹화 저장</button>
-            <button class="btn btn-primary" onclick="completeLesson()">완료 →</button>
+        <div class="action-buttons hidden" id="actionButtons" style="gap: 12px; display: flex;">
+            <button class="btn btn-secondary" style="flex: 1;" onclick="retryRecording()">다시 녹화</button>
+            <button class="btn btn-primary" style="flex: 2;" onclick="saveAndComplete()">저장하고 완료하기 →</button>
         </div>
     </div>
 
@@ -258,10 +257,10 @@
             await initCamera();
         }
 
-        async function saveRecording() {
+        async function saveAndComplete() {
             if (!recordedBlob) return;
 
-            showLoading('Supabase에 저장 중...');
+            showLoading('저장 및 처리 중...');
 
             try {
                 const student = JSON.parse(sessionStorage.getItem('currentStudent'));
@@ -281,12 +280,17 @@
 
                 if (videoUrl) {
                     sessionStorage.setItem('recordingUrl', videoUrl);
-                    hideLoading();
-                    showToast('녹화가 클라우드에 저장되었습니다\n(Supabase Storage)', 'success');
+                    showToast('성공적으로 제출되었습니다!', 'success');
                 } else {
-                    hideLoading();
-                    showToast('녹화가 저장되었습니다', 'success');
+                    showToast('녹화가 성공적으로 제출되었습니다!', 'success');
                 }
+                
+                // Add a small delay so user can read the toast before navigating
+                setTimeout(() => {
+                    hideLoading();
+                    completeLesson();
+                }, 1200);
+
             } catch (e) {
                 console.error('Upload error:', e);
                 hideLoading();
