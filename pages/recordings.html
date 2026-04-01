@@ -9,110 +9,26 @@
     <link rel="stylesheet" href="../css/style.css">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap"
         rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
     <style>
-        body {
-            font-family: 'Noto Sans KR', sans-serif;
-        }
-
-        .recording-card {
-            background: var(--bg-white);
-            border-radius: var(--radius-lg);
-            overflow: hidden;
-            margin-bottom: 16px;
-        }
-
-        .recording-video {
-            width: 100%;
-            background: #000;
-        }
-
-        .recording-info {
-            padding: 16px;
-        }
-
-        .recording-date {
-            font-size: 0.9rem;
-            color: var(--text-dark);
-            font-weight: 500;
-        }
-
-        .recording-meta {
-            font-size: 0.8rem;
-            color: var(--text-gray);
-            margin-top: 4px;
-        }
-
-        .recording-actions {
-            display: flex;
-            gap: 8px;
-            margin-top: 12px;
-        }
-
-        .action-btn {
-            flex: 1;
-            padding: 10px;
-            border: none;
-            border-radius: var(--radius-md);
-            font-size: 0.85rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: var(--transition);
-        }
-
-        .action-btn.share {
-            background: var(--primary-pale);
-            color: var(--primary);
-        }
-
-        .action-btn.download {
-            background: #DBEAFE;
-            color: #2563EB;
-        }
-
-        .action-btn.delete {
-            background: #FEE2E2;
-            color: #DC2626;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-        }
-
-        .empty-icon {
-            font-size: 4rem;
-            margin-bottom: 16px;
-        }
-
-        .empty-title {
-            font-size: 1.125rem;
-            font-weight: 600;
-            color: var(--text-dark);
-            margin-bottom: 8px;
-        }
-
-        .empty-text {
-            font-size: 0.9rem;
-            color: var(--text-gray);
-        }
-
-        .info-banner {
-            background: var(--primary-pale);
-            padding: 16px;
-            border-radius: var(--radius-lg);
-            margin-bottom: 20px;
-        }
-
-        .info-banner-title {
-            font-weight: 600;
-            color: var(--primary-dark);
-            margin-bottom: 4px;
-        }
-
-        .info-banner-text {
-            font-size: 0.85rem;
-            color: var(--text-gray);
-        }
+        body { font-family: 'Noto Sans KR', sans-serif; }
+        .recording-card { background: var(--bg-white); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 16px; }
+        .recording-video { width: 100%; background: #000; }
+        .recording-info { padding: 16px; }
+        .recording-date { font-size: 0.9rem; color: var(--text-dark); font-weight: 500; }
+        .recording-meta { font-size: 0.8rem; color: var(--text-gray); margin-top: 4px; }
+        .recording-actions { display: flex; gap: 8px; margin-top: 12px; }
+        .action-btn { flex: 1; padding: 10px; border: none; border-radius: var(--radius-md); font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: var(--transition); }
+        .action-btn.share { background: var(--primary-pale); color: var(--primary); }
+        .action-btn.download { background: #DBEAFE; color: #2563EB; }
+        .action-btn.delete { background: #FEE2E2; color: #DC2626; }
+        .empty-state { text-align: center; padding: 60px 20px; }
+        .empty-icon { font-size: 4rem; margin-bottom: 16px; }
+        .empty-title { font-size: 1.125rem; font-weight: 600; color: var(--text-dark); margin-bottom: 8px; }
+        .empty-text { font-size: 0.9rem; color: var(--text-gray); }
+        .info-banner { background: var(--primary-pale); padding: 16px; border-radius: var(--radius-lg); margin-bottom: 20px; }
+        .info-banner-title { font-weight: 600; color: var(--primary-dark); margin-bottom: 4px; }
+        .info-banner-text { font-size: 0.85rem; color: var(--text-gray); }
     </style>
     <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png">
     <link rel="apple-touch-icon" href="../favicon.png">
@@ -121,7 +37,6 @@
 
 <body>
     <div class="app-container">
-        <!-- Header -->
         <header class="app-header">
             <a href="profile.html" class="back-btn">←</a>
             <h1 class="header-title">녹화 영상</h1>
@@ -129,7 +44,6 @@
         </header>
 
         <div class="page-content">
-            <!-- Info Banner -->
             <div class="info-banner">
                 <div class="info-banner-title">📍 녹화 저장 위치</div>
                 <div class="info-banner-text">
@@ -137,31 +51,14 @@
                     <br>저장 경로: <code>recordings/{학생ID}/{날짜}.webm</code>
                 </div>
             </div>
-
-            <!-- Recordings List -->
-            <div id="recordingsList">
-                <!-- Will be populated dynamically -->
-            </div>
+            <div id="recordingsList"></div>
         </div>
 
-        <!-- Bottom Navigation -->
         <nav class="bottom-nav">
-            <a href="main.html" class="nav-item">
-                <span class="nav-icon"><i class="ti ti-home"></i></span>
-                <span>홈</span>
-            </a>
-            <a href="class.html" class="nav-item">
-                <span class="nav-icon"><i class="ti ti-books"></i></span>
-                <span>클래스</span>
-            </a>
-            <a href="stats.html" class="nav-item">
-                <span class="nav-icon"><i class="ti ti-chart-bar"></i></span>
-                <span>통계</span>
-            </a>
-            <a href="profile.html" class="nav-item">
-                <span class="nav-icon"><i class="ti ti-user"></i></span>
-                <span>프로필</span>
-            </a>
+            <a href="main.html" class="nav-item"><span class="nav-icon"><i class="ti ti-home"></i></span><span>홈</span></a>
+            <a href="class.html" class="nav-item"><span class="nav-icon"><i class="ti ti-books"></i></span><span>클래스</span></a>
+            <a href="stats.html" class="nav-item"><span class="nav-icon"><i class="ti ti-chart-bar"></i></span><span>통계</span></a>
+            <a href="profile.html" class="nav-item"><span class="nav-icon"><i class="ti ti-user"></i></span><span>프로필</span></a>
         </nav>
     </div>
 
@@ -175,85 +72,34 @@
 
         async function loadRecordings() {
             showLoading('녹화 불러오는 중...');
-
             try {
-                // SECURITY: Get current student ID
                 const student = JSON.parse(sessionStorage.getItem('currentStudent'));
                 const studentId = student?.id || null;
-
-                if (!studentId) {
-                    console.log('No student logged in');
-                    hideLoading();
-                    showEmptyState('로그인이 필요합니다');
-                    return;
-                }
+                if (!studentId) { hideLoading(); showEmptyState('로그인이 필요합니다'); return; }
 
                 const client = await getSupabase();
-                if (!client) {
-                    hideLoading();
-                    showEmptyState();
-                    return;
-                }
+                if (!client) { hideLoading(); showEmptyState(); return; }
 
-                // SECURITY: Only list the current user's folder
-                const { data: userFiles, error: filesError } = await client
-                    .storage
-                    .from('recordings')
-                    .list(studentId, { limit: 100 });
-
-                console.log('User files response:', { studentId, userFiles, filesError });
-
-                if (filesError) {
-                    console.error('Files error:', filesError);
-                    hideLoading();
-                    showEmptyState();
-                    return;
-                }
-
-                if (!userFiles || userFiles.length === 0) {
-                    console.log('No recordings found for user');
-                    hideLoading();
-                    showEmptyState();
-                    return;
-                }
+                const { data: userFiles, error: filesError } = await client.storage.from('recordings').list(studentId, { limit: 100 });
+                if (filesError) { hideLoading(); showEmptyState(); return; }
+                if (!userFiles || userFiles.length === 0) { hideLoading(); showEmptyState(); return; }
 
                 recordings = [];
-
-                // Get all webm files in user's folder
                 for (const file of userFiles) {
                     if (file.name.endsWith('.webm')) {
-                        recordings.push({
-                            name: file.name,
-                            path: `${studentId}/${file.name}`,
-                            createdAt: file.created_at,
-                            folder: studentId
-                        });
-                    }
-                    // Check for subfolders
-                    else if (file.id === null && !file.name.includes('.')) {
-                        const { data: subFiles } = await client
-                            .storage
-                            .from('recordings')
-                            .list(`${studentId}/${file.name}`, { limit: 100 });
-
+                        recordings.push({ name: file.name, path: `${studentId}/${file.name}`, createdAt: file.created_at, folder: studentId });
+                    } else if (file.id === null && !file.name.includes('.')) {
+                        const { data: subFiles } = await client.storage.from('recordings').list(`${studentId}/${file.name}`, { limit: 100 });
                         if (subFiles) {
                             for (const subFile of subFiles) {
                                 if (subFile.name.endsWith('.webm')) {
-                                    recordings.push({
-                                        name: subFile.name,
-                                        path: `${studentId}/${file.name}/${subFile.name}`,
-                                        createdAt: subFile.created_at,
-                                        folder: studentId
-                                    });
+                                    recordings.push({ name: subFile.name, path: `${studentId}/${file.name}/${subFile.name}`, createdAt: subFile.created_at, folder: studentId });
                                 }
                             }
                         }
                     }
                 }
 
-                console.log('Total recordings found:', recordings.length);
-
-                // Sort by date (newest first)
                 recordings.sort((a, b) => {
                     const timeA = parseInt(a.name.replace('.webm', '')) || 0;
                     const timeB = parseInt(b.name.replace('.webm', '')) || 0;
@@ -261,14 +107,8 @@
                 });
 
                 hideLoading();
-
-                if (recordings.length === 0) {
-                    showEmptyState();
-                    return;
-                }
-
+                if (recordings.length === 0) { showEmptyState(); return; }
                 renderRecordings();
-
             } catch (e) {
                 console.error('Failed to load recordings:', e);
                 hideLoading();
@@ -284,28 +124,16 @@
 
         async function renderRecordings() {
             const list = document.getElementById('recordingsList');
+            if (recordings.length === 0) { showEmptyState(); return; }
 
-            if (recordings.length === 0) {
-                showEmptyState();
-                return;
-            }
-
-            // Check if current user is a teacher
             const student = JSON.parse(sessionStorage.getItem('currentStudent') || '{}');
             const isTeacher = student.role === 'teacher' || student.is_teacher === true;
 
             let html = '';
-
             for (const rec of recordings) {
                 const url = await getPublicUrl(rec.path);
                 const date = new Date(rec.createdAt || Date.now());
-                const dateStr = date.toLocaleDateString('ko-KR', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit'
-                });
+                const dateStr = date.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
                 html += `
                     <div class="recording-card" data-path="${rec.path}">
@@ -332,7 +160,6 @@
                     </div>
                 `;
             }
-
             list.innerHTML = html;
         }
 
@@ -341,27 +168,49 @@
                 <div class="empty-state">
                     <div class="empty-icon"><i class="ti ti-video-off" style="font-size: 4rem; color: var(--text-light);"></i></div>
                     <div class="empty-title">아직 녹화가 없습니다</div>
-                    <div class="empty-text">
-                        학습 4단계에서 스피킹을 녹화하면<br>
-                        여기에 표시됩니다
-                    </div>
+                    <div class="empty-text">학습 4단계에서 스피킹을 녹화하면<br>여기에 표시됩니다</div>
                 </div>
             `;
         }
 
         async function shareRecording(url) {
-            if (navigator.share) {
-                try {
-                    await navigator.share({
-                        title: 'TES Speaking 녹화',
-                        text: '스피킹 연습 녹화',
-                        url: url
-                    });
-                } catch (e) {
-                    console.log('Share cancelled');
+            try {
+                const client = await getSupabase();
+                const student = JSON.parse(sessionStorage.getItem('currentStudent'));
+
+                // Generate short code
+                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+                let code = '';
+                for (let i = 0; i < 7; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+
+                if (client) {
+                    const { error } = await client.from('shared_links').insert([{
+                        code: code,
+                        video_url: url,
+                        student_name: student?.name || '학생',
+                        recorded_at: new Date().toISOString()
+                    }]);
+
+                    if (!error) {
+                        const shortUrl = `${window.location.origin}/pages/share-recording.html?c=${code}`;
+                        if (navigator.share) {
+                            await navigator.share({ title: 'TES Speaking 녹화', text: '스피킹 연습 녹화', url: shortUrl });
+                        } else {
+                            navigator.clipboard.writeText(shortUrl);
+                            showToast('짧은 링크가 복사되었습니다!', 'success');
+                        }
+                        return;
+                    }
                 }
+            } catch (e) {
+                console.log('Short link failed:', e);
+            }
+
+            // Fallback
+            if (navigator.share) {
+                try { await navigator.share({ title: 'TES Speaking 녹화', text: '스피킹 연습 녹화', url: url }); }
+                catch (e) { console.log('Share cancelled'); }
             } else {
-                // Fallback: copy URL to clipboard
                 navigator.clipboard.writeText(url);
                 showToast('링크가 복사되었습니다', 'success');
             }
@@ -370,10 +219,8 @@
         async function downloadRecording(url, filename) {
             try {
                 showToast('다운로드 준비 중...', 'info');
-
                 const response = await fetch(url);
                 const blob = await response.blob();
-
                 const link = document.createElement('a');
                 link.href = URL.createObjectURL(blob);
                 link.download = filename || 'recording.webm';
@@ -381,7 +228,6 @@
                 link.click();
                 document.body.removeChild(link);
                 URL.revokeObjectURL(link.href);
-
                 showToast('다운로드 시작됨', 'success');
             } catch (e) {
                 console.error('Download error:', e);
@@ -391,29 +237,14 @@
 
         async function deleteRecording(path) {
             if (!confirm('이 녹화를 삭제하시겠습니까?')) return;
-
             showLoading('삭제 중...');
-
             try {
                 const client = await getSupabase();
-                console.log('Deleting path:', path);
-
-                const { error } = await client
-                    .storage
-                    .from('recordings')
-                    .remove([path]);
-
+                const { error } = await client.storage.from('recordings').remove([path]);
                 hideLoading();
-
-                if (error) {
-                    console.error('Delete error:', error);
-                    showToast('삭제 실패: ' + error.message, 'error');
-                    return;
-                }
-
+                if (error) { showToast('삭제 실패: ' + error.message, 'error'); return; }
                 showToast('녹화가 삭제되었습니다', 'success');
                 await loadRecordings();
-
             } catch (e) {
                 console.error('Delete exception:', e);
                 hideLoading();

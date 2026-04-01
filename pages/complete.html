@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="../css/style.css">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap"
         rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
     <style>
         body {
             font-family: 'Noto Sans KR', sans-serif;
@@ -97,28 +98,22 @@
     <script src="../js/supabase.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // Get actual learning data from sessionStorage
             const sentences = JSON.parse(sessionStorage.getItem('currentSentences')) || [];
             const learningProgress = JSON.parse(sessionStorage.getItem('learningProgress')) || {};
 
-            // Sentence count
             document.getElementById('sentenceCount').textContent = sentences.length;
 
-            // Steps completed (from learningProgress or default 4 if at step4 complete)
             const stepsCompleted = learningProgress.completedSteps || 4;
             document.getElementById('stepCount').textContent = stepsCompleted;
 
-            // Average accuracy (from learningProgress or calculate)
             const accuracyScores = learningProgress.accuracyScores || [];
             if (accuracyScores.length > 0) {
                 const avgAccuracy = Math.round(accuracyScores.reduce((a, b) => a + b, 0) / accuracyScores.length);
                 document.getElementById('accuracyAvg').textContent = avgAccuracy + '%';
             } else {
-                // No accuracy data recorded
                 document.getElementById('accuracyAvg').textContent = '-';
             }
 
-            // Save completion to localStorage for stats tracking
             const student = JSON.parse(sessionStorage.getItem('currentStudent'));
             if (student) {
                 const today = new Date().toISOString().split('T')[0];
@@ -128,7 +123,6 @@
                 todayData.sessions += 1;
                 localStorage.setItem(completionKey, JSON.stringify(todayData));
 
-                // Save last learning info for "Continue Learning" feature
                 const currentUnit = JSON.parse(sessionStorage.getItem('currentUnit') || 'null');
                 const currentTextbook = JSON.parse(sessionStorage.getItem('currentTextbook') || 'null');
 
@@ -143,23 +137,61 @@
             }
         });
 
-        function shareRecording() {
+        async function shareRecording() {
             const recordingUrl = sessionStorage.getItem('recordingUrl');
+            if (!recordingUrl) {
+                showToast('공유할 녹화가 없습니다', 'warning');
+                return;
+            }
 
-            if (navigator.share) {
-                navigator.share({
-                    title: 'TES Speaking 녹화',
-                    text: '오늘의 스피킹 연습을 완료했어요!',
-                    url: recordingUrl || window.location.href
-                }).catch(err => console.log('Share failed:', err));
-            } else {
-                // Fallback: copy to clipboard
-                if (recordingUrl) {
+            try {
+                const client = await getSupabase();
+                const student = JSON.parse(sessionStorage.getItem('currentStudent'));
+
+                // Generate 7-char short code
+                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+                let code = '';
+                for (let i = 0; i < 7; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+
+                if (client) {
+                    const { error } = await client.from('shared_links').insert([{
+                        code: code,
+                        video_url: recordingUrl,
+                        student_name: student?.name || '학생',
+                        recorded_at: new Date().toISOString()
+                    }]);
+
+                    if (!error) {
+                        const shortUrl = `${window.location.origin}/pages/share-recording.html?c=${code}`;
+                        if (navigator.share) {
+                            navigator.share({
+                                title: 'TES Speaking 녹화',
+                                text: '오늘의 스피킹 연습을 완료했어요!',
+                                url: shortUrl
+                            }).catch(() => {});
+                        } else {
+                            navigator.clipboard.writeText(shortUrl);
+                            showToast('짧은 링크가 복사되었습니다!', 'success');
+                        }
+                        return;
+                    }
+                }
+
+                // Fallback: use original long URL
+                if (navigator.share) {
+                    navigator.share({
+                        title: 'TES Speaking 녹화',
+                        text: '오늘의 스피킹 연습을 완료했어요!',
+                        url: recordingUrl
+                    }).catch(() => {});
+                } else {
                     navigator.clipboard.writeText(recordingUrl);
                     showToast('링크가 복사되었습니다', 'success');
-                } else {
-                    showToast('공유할 녹화가 없습니다', 'warning');
                 }
+            } catch (e) {
+                console.error('Share error:', e);
+                navigator.clipboard.writeText(recordingUrl);
+                showToast('링크가 복사되었습니다', 'success');
             }
         }
 

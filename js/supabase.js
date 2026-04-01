@@ -155,6 +155,8 @@ async function createStudent(name, grade) {
         insertData.academy_id = academyId;
     }
 
+    console.log('📝 Creating student:', { safeName, safeGrade, academyId, insertData });
+
     const { data, error } = await client
         .from('students')
         .insert([insertData])
@@ -162,11 +164,20 @@ async function createStudent(name, grade) {
         .single();
 
     if (error) {
+        console.error('❌ createStudent failed:', {
+            errorMessage: error.message,
+            errorCode: error.code,
+            errorDetails: error.details,
+            errorHint: error.hint,
+            insertData
+        });
         return { data: null, error: handleError(error, 'createStudent') };
     }
 
+    console.log('✅ Student created successfully:', data);
     return { data, error: null };
 }
+
 
 // Find student by name (filtered by current academy)
 async function findStudent(name, grade = null) {
