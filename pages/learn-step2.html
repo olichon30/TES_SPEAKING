@@ -7,112 +7,169 @@
         content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>2단계: 발음 연습 - TES Speaking</title>
     <link rel="stylesheet" href="../css/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Noto Sans KR', sans-serif;
-        }
-    </style>
     <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png">
     <link rel="apple-touch-icon" href="../favicon.png">
     <link rel="manifest" href="../manifest.json">
+    <style>
+        .practice-layout {
+            display: flex;
+            flex-direction: column;
+            gap: var(--sp-4);
+            min-height: calc(100dvh - 56px - 64px - 72px - 88px);
+            justify-content: space-between;
+        }
+
+        .sentence-swipe-area {
+            position: relative;
+        }
+
+        .sentence-card-wrap {
+            position: relative;
+        }
+
+        .tts-corner-btn {
+            position: absolute;
+            top: var(--sp-3);
+            right: var(--sp-3);
+            z-index: 2;
+        }
+
+        .record-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: var(--sp-3);
+            width: 100%;
+        }
+
+        .record-hint {
+            font-size: var(--text-sm);
+            color: var(--text-gray);
+            text-align: center;
+            min-height: 20px;
+        }
+
+        .retry-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--sp-2);
+            padding: var(--sp-2) var(--sp-4);
+            border-radius: var(--radius-full);
+            background: var(--bg-gray);
+            color: var(--text-gray);
+            font-size: var(--text-sm);
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .retry-btn:active {
+            background: #dde8e9;
+        }
+
+        .swipe-hint {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--sp-2);
+            font-size: var(--text-xs);
+            color: var(--text-light);
+            padding: var(--sp-1) 0;
+        }
+    </style>
 </head>
 
 <body>
-    <div class="app-container" style="padding-bottom: 120px;">
+    <div class="app-container" style="padding-bottom: 88px;">
         <!-- Header -->
         <header class="app-header">
-            <a href="learn-step1.html" class="back-btn">←</a>
+            <a href="learn-step1.html" class="back-btn"><i class="ti ti-arrow-left"></i></a>
             <h1 class="header-title">발음 연습</h1>
             <div class="header-action"></div>
         </header>
 
-        <!-- Progress -->
-        <div style="padding: 0 20px;">
-            <div class="progress-bar">
-                <div class="progress-fill" style="width: 50%;"></div>
+        <!-- Step Progress -->
+        <div class="step-progress">
+            <div class="step-dots">
+                <div class="step-dot done"></div>
+                <div class="step-dot active"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
             </div>
-            <div class="step-indicator">
-                <span class="current">2단계</span> / 4단계
-            </div>
+            <div class="step-label"><span>2단계</span> · 발음 연습</div>
         </div>
 
         <div class="page-content">
-            <!-- Step Header -->
-            <div class="step-header">
-                <span class="step-badge"><i class="ti ti-microphone"></i> 발음 연습</span>
-                <h2 class="step-title">문장을 따라 읽어보세요</h2>
-            </div>
+            <div class="practice-layout">
 
-            <!-- Current Sentence Card with TTS icon -->
-            <div class="sentence-card" style="position: relative;">
-                <!-- TTS Icon Button - top right corner -->
-                <button id="ttsBtn" onclick="playTTS()" style="position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; 
-                           border-radius: 50%; background: var(--primary-pale); color: var(--primary);
-                           display: flex; align-items: center; justify-content: center; border: none;
-                           cursor: pointer; transition: 0.2s;">
-                    <i class="ti ti-volume" style="font-size: 1.2rem;"></i>
-                </button>
-                <div class="sentence-kr" id="sentenceKr">안녕하세요</div>
-                <div class="sentence-en" id="sentenceEn">Hello</div>
-            </div>
+                <!-- Sentence Card (Swipeable) -->
+                <div class="sentence-swipe-area" id="swipeArea">
+                    <div class="sentence-card-wrap">
+                        <div class="sentence-card swipe-card" id="sentenceCard">
+                            <div class="sentence-kr" id="sentenceKr">—</div>
+                            <div class="sentence-en" id="sentenceEn">—</div>
+                        </div>
+                        <button class="tts-corner-btn tts-btn" id="ttsBtn" onclick="playTTS()">
+                            <i class="ti ti-volume" style="font-size: var(--text-lg);"></i>
+                        </button>
+                    </div>
 
-            <!-- Comparison Result (moved here - right after sentence card) -->
-            <div id="comparisonResult" class="hidden" style="margin: 16px 0; padding: 16px; 
-                 background: var(--bg-white); border-radius: var(--radius-md); text-align: left;"></div>
+                    <!-- Sentence pips -->
+                    <div class="sentence-counter" id="sentenceCounter"></div>
 
-            <!-- Main Record Button (shown when not recorded yet) -->
-            <button class="record-btn-large" id="recordBtn" onclick="toggleRecording()">
-                <i class="ti ti-microphone" style="font-size: 2rem;"></i>
-            </button>
-
-            <!-- Audio Level Meter (shows during recording) -->
-            <div id="audioLevelContainer" class="hidden"
-                style="display: flex; align-items: center; justify-content: center; gap: 3px; height: 40px; margin: 12px 0;">
-                <div class="audio-bar"
-                    style="width: 6px; background: var(--primary); border-radius: 3px; transition: height 0.05s;"></div>
-                <div class="audio-bar"
-                    style="width: 6px; background: var(--primary); border-radius: 3px; transition: height 0.05s;"></div>
-                <div class="audio-bar"
-                    style="width: 6px; background: var(--primary); border-radius: 3px; transition: height 0.05s;"></div>
-                <div class="audio-bar"
-                    style="width: 6px; background: var(--primary); border-radius: 3px; transition: height 0.05s;"></div>
-                <div class="audio-bar"
-                    style="width: 6px; background: var(--primary); border-radius: 3px; transition: height 0.05s;"></div>
-                <div class="audio-bar"
-                    style="width: 6px; background: var(--primary); border-radius: 3px; transition: height 0.05s;"></div>
-                <div class="audio-bar"
-                    style="width: 6px; background: var(--primary); border-radius: 3px; transition: height 0.05s;"></div>
-            </div>
-
-            <p class="text-center text-gray" id="recordHint">버튼을 눌러 말하세요</p>
-
-            <!-- Accuracy Display (hidden initially) -->
-            <div class="accuracy-display hidden" id="accuracyDisplay">
-                <div class="accuracy-circle" style="--accuracy: 0;">
-                    <span class="accuracy-value" id="accuracyValue">0%</span>
+                    <div class="swipe-hint">
+                        <i class="ti ti-arrows-left-right"></i>
+                        좌우로 밀어서 문장 이동
+                    </div>
                 </div>
-                <div class="accuracy-label">정확도</div>
+
+                <!-- Comparison Result -->
+                <div class="comparison-result hidden" id="comparisonResult"></div>
+
+                <!-- Record Section -->
+                <div class="record-section">
+                    <button class="record-btn-large" id="recordBtn" onclick="toggleRecording()">
+                        <i class="ti ti-microphone"></i>
+                    </button>
+
+                    <!-- Audio visualizer -->
+                    <div class="audio-bars hidden" id="audioLevelContainer">
+                        <div class="audio-bar"></div>
+                        <div class="audio-bar"></div>
+                        <div class="audio-bar"></div>
+                        <div class="audio-bar"></div>
+                        <div class="audio-bar"></div>
+                        <div class="audio-bar"></div>
+                        <div class="audio-bar"></div>
+                    </div>
+
+                    <p class="record-hint" id="recordHint">버튼을 눌러 말하세요</p>
+
+                    <button class="retry-btn hidden" id="retryBtn" onclick="toggleRecording()">
+                        <i class="ti ti-refresh"></i> 다시하기
+                    </button>
+                </div>
+
+                <!-- Accuracy -->
+                <div class="accuracy-display hidden" id="accuracyDisplay">
+                    <div class="accuracy-circle" style="--accuracy: 0;">
+                        <span class="accuracy-value" id="accuracyValue">0%</span>
+                    </div>
+                    <div class="accuracy-label">정확도</div>
+                </div>
             </div>
-
-            <!-- Small Retry Button (shown after recording) -->
-            <button class="hidden" id="retryBtn" onclick="toggleRecording()" style="display: flex; align-items: center; gap: 8px; margin: 16px auto;
-                       padding: 10px 20px; border-radius: 20px; background: var(--bg-gray);
-                       color: var(--text-gray); font-size: 0.9rem; border: none; cursor: pointer;">
-                <i class="ti ti-refresh"></i> 다시하기
-            </button>
-
-            <!-- Sentence Counter -->
-            <p class="text-center mt-2" style="color: var(--primary); font-weight: 600;">
-                <span id="currentIndex">1</span> / <span id="totalCount">5</span> 문장
-            </p>
         </div>
 
         <!-- Action Buttons -->
         <div class="action-buttons">
-            <button class="btn btn-secondary" onclick="prevSentence()">이전</button>
-            <button class="btn btn-primary" onclick="nextSentence()" id="nextBtn">다음</button>
+            <button class="btn btn-secondary" onclick="prevSentence()">
+                <i class="ti ti-arrow-left"></i> 이전
+            </button>
+            <button class="btn btn-primary" onclick="nextSentence()" id="nextBtn">
+                다음 <i class="ti ti-arrow-right"></i>
+            </button>
         </div>
     </div>
 
@@ -123,230 +180,166 @@
         let sentences = [];
         let currentIndex = 0;
         let isRecording = false;
+        let audioContext = null, analyser = null, microphone = null, audioStream = null, animationId = null;
 
-        // Audio Visualizer variables
-        let audioContext = null;
-        let analyser = null;
-        let microphone = null;
-        let audioStream = null;
-        let animationId = null;
+        // ── Swipe ──
+        let touchStartX = 0, touchStartY = 0;
 
-        // Audio visualizer functions
+        const swipeArea = document.getElementById('swipeArea');
+
+        swipeArea.addEventListener('touchstart', e => {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        swipeArea.addEventListener('touchend', e => {
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) {
+                if (dx < 0) nextSentence();
+                else prevSentence();
+            }
+        }, { passive: true });
+
+        // ── Init ──
+        document.addEventListener('DOMContentLoaded', () => {
+            sentences = JSON.parse(sessionStorage.getItem('currentSentences')) || [];
+            if (sentences.length === 0) { window.location.href = 'learn-step1.html'; return; }
+
+            buildPips();
+            updateSentence('in');
+
+            const info = typeof getSpeechRecognitionInfo === 'function' ? getSpeechRecognitionInfo() : null;
+            if (info?.recommendation) showToast('💡 ' + info.recommendation, 'warning', 5000);
+        });
+
+        function buildPips() {
+            const counter = document.getElementById('sentenceCounter');
+            counter.innerHTML = sentences.map((_, i) =>
+                `<div class="sentence-pip" id="pip-${i}"></div>`
+            ).join('');
+        }
+
+        function updatePips() {
+            sentences.forEach((_, i) => {
+                const pip = document.getElementById(`pip-${i}`);
+                pip.className = 'sentence-pip' + (i < currentIndex ? ' done' : i === currentIndex ? ' active' : '');
+            });
+        }
+
+        function updateSentence(dir) {
+            const card = document.getElementById('sentenceCard');
+            const s = sentences[currentIndex];
+
+            document.getElementById('sentenceKr').textContent = s.kr;
+            document.getElementById('sentenceEn').textContent = s.en;
+
+            // Animate
+            if (dir) {
+                card.classList.remove('slide-in-left', 'slide-in-right');
+                void card.offsetWidth;
+                card.classList.add(dir === 'left' ? 'slide-in-left' : 'slide-in-right');
+            }
+
+            updatePips();
+            resetRecordUI();
+
+            const nextBtn = document.getElementById('nextBtn');
+            nextBtn.innerHTML = currentIndex === sentences.length - 1
+                ? '다음 단계 <i class="ti ti-arrow-right"></i>'
+                : '다음 <i class="ti ti-arrow-right"></i>';
+        }
+
+        function resetRecordUI() {
+            document.getElementById('accuracyDisplay').classList.add('hidden');
+            document.getElementById('comparisonResult').classList.add('hidden');
+            document.getElementById('recordHint').textContent = '버튼을 눌러 말하세요';
+            document.getElementById('recordHint').classList.remove('hidden');
+            document.getElementById('recordBtn').classList.remove('hidden');
+            document.getElementById('retryBtn').classList.add('hidden');
+        }
+
+        async function playTTS() {
+            const btn = document.getElementById('ttsBtn');
+            btn.classList.add('playing');
+            try { await tts.speak(sentences[currentIndex].en, { rate: 0.85 }); } catch (e) {}
+            btn.classList.remove('playing');
+        }
+
+        // ── Audio Visualizer ──
         async function startAudioVisualizer() {
             try {
                 audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
                 audioContext = new (window.AudioContext || window.webkitAudioContext)();
                 analyser = audioContext.createAnalyser();
                 analyser.fftSize = 256;
-
                 microphone = audioContext.createMediaStreamSource(audioStream);
                 microphone.connect(analyser);
 
                 const container = document.getElementById('audioLevelContainer');
                 container.classList.remove('hidden');
-                container.style.display = 'flex';
-
                 const bars = container.querySelectorAll('.audio-bar');
                 const dataArray = new Uint8Array(analyser.frequencyBinCount);
 
                 function updateBars() {
                     analyser.getByteFrequencyData(dataArray);
-
-                    // Get average volume
-                    const average = dataArray.reduce((a, b) => a + b) / dataArray.length;
-
-                    bars.forEach((bar, index) => {
-                        // Create wave effect with slight offset for each bar
-                        const offset = Math.sin(Date.now() / 100 + index) * 5;
-                        // Increased multiplier (40 -> 60) for better visibility
-                        const height = Math.max(4, (average / 255) * 60 + offset);
-                        bar.style.height = height + 'px';
-
-                        // Color based on level - Lowered thresholds for better feedback
-                        if (average > 50) { // Was 100
-                            bar.style.background = 'var(--primary)';
-                        } else if (average > 10) { // Was 30
-                            bar.style.background = 'var(--primary-light)';
-                        } else {
-                            bar.style.background = 'var(--text-light)';
-                        }
+                    const avg = dataArray.reduce((a, b) => a + b) / dataArray.length;
+                    bars.forEach((bar, i) => {
+                        const offset = Math.sin(Date.now() / 100 + i) * 4;
+                        bar.style.height = Math.max(4, (avg / 255) * 56 + offset) + 'px';
+                        bar.style.background = avg > 50 ? 'var(--primary-dark)' : avg > 10 ? 'var(--primary)' : 'var(--text-light)';
                     });
-
                     animationId = requestAnimationFrame(updateBars);
                 }
-
                 updateBars();
-                console.log('🎵 Audio visualizer started');
-            } catch (err) {
-                console.error('Audio visualizer error:', err);
-            }
+            } catch (e) {}
         }
 
         function stopAudioVisualizer() {
-            if (animationId) {
-                cancelAnimationFrame(animationId);
-                animationId = null;
-            }
-
-            // Disconnect microphone source (important for reuse)
-            if (microphone) {
-                try {
-                    microphone.disconnect();
-                } catch (e) { }
-                microphone = null;
-            }
-
-            if (audioStream) {
-                audioStream.getTracks().forEach(track => track.stop());
-                audioStream = null;
-            }
-
-            // IMPORTANT: Use suspend() instead of close() for iOS Safari compatibility
-            // close() makes AudioContext permanently unusable on iOS
-            if (audioContext && audioContext.state !== 'closed') {
-                audioContext.suspend();
-                // Don't set to null - we'll reuse it or create new one
-            }
-            audioContext = null;
-            analyser = null;
-
-            const container = document.getElementById('audioLevelContainer');
-            container.classList.add('hidden');
-
-            console.log('🎵 Audio visualizer stopped');
+            if (animationId) { cancelAnimationFrame(animationId); animationId = null; }
+            if (microphone) { try { microphone.disconnect(); } catch (e) {} microphone = null; }
+            if (audioStream) { audioStream.getTracks().forEach(t => t.stop()); audioStream = null; }
+            if (audioContext && audioContext.state !== 'closed') audioContext.suspend();
+            audioContext = null; analyser = null;
+            document.getElementById('audioLevelContainer').classList.add('hidden');
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
-            sentences = JSON.parse(sessionStorage.getItem('currentSentences')) || [];
-            if (sentences.length === 0) {
-                window.location.href = 'learn-step1.html';
-                return;
-            }
-
-            document.getElementById('totalCount').textContent = sentences.length;
-            updateSentence();
-
-            // Check iOS Chrome - show Safari recommendation
-            if (typeof getSpeechRecognitionInfo === 'function') {
-                const info = getSpeechRecognitionInfo();
-                if (info.recommendation) {
-                    showToast('💡 ' + info.recommendation, 'warning', 5000);
-                }
-
-                // Samsung Internet Recommendation for Android Chrome
-                const isAndroid = /Android/.test(navigator.userAgent);
-                const isChrome = /Chrome/.test(navigator.userAgent) && !/Edg/.test(navigator.userAgent) && !/SamsungBrowser/.test(navigator.userAgent);
-                const isSamsungDevice = /Samsung|SM-|Galaxy/i.test(navigator.userAgent);
-
-                if (isAndroid && isChrome && isSamsungDevice) {
-                    setTimeout(() => {
-                        showToast('💡 음성 인식이 잘 안 되면 "삼성 인터넷" 브라우저를 사용해보세요.', 'info', 6000);
-                    }, 1000);
-                }
-            }
-        });
-
-        function updateSentence() {
-            const s = sentences[currentIndex];
-            document.getElementById('sentenceKr').textContent = s.kr;
-            document.getElementById('sentenceEn').textContent = s.en;
-            document.getElementById('currentIndex').textContent = currentIndex + 1;
-
-            // Reset UI state
-            document.getElementById('accuracyDisplay').classList.add('hidden');
-            document.getElementById('comparisonResult').classList.add('hidden');
-            document.getElementById('recordHint').textContent = '버튼을 눌러 말하세요';
-            document.getElementById('recordHint').classList.remove('hidden');
-
-            // Show big record button, hide retry button
-            document.getElementById('recordBtn').classList.remove('hidden');
-            document.getElementById('retryBtn').classList.add('hidden');
-
-            // Update next button text
-            const nextBtn = document.getElementById('nextBtn');
-            if (currentIndex === sentences.length - 1) {
-                nextBtn.textContent = '다음 단계로 →';
-            } else {
-                nextBtn.textContent = '다음';
-            }
-        }
-
-        async function playTTS() {
-            const btn = document.getElementById('ttsBtn');
-            const originalBg = btn.style.background;
-            btn.style.background = 'var(--primary)';
-            btn.style.color = 'white';
-
-            try {
-                await tts.speak(sentences[currentIndex].en, { rate: 0.85 });
-            } catch (e) {
-                console.error('TTS Error:', e);
-            }
-
-            btn.style.background = originalBg || 'var(--primary-pale)';
-            btn.style.color = 'var(--primary)';
-        }
-
+        // ── Recording ──
         async function toggleRecording() {
             const btn = document.getElementById('recordBtn');
             const retryBtn = document.getElementById('retryBtn');
             const hint = document.getElementById('recordHint');
 
             if (!isRecording) {
-                // Start recording
                 isRecording = true;
-
-                // Show record button (in case coming from retry button)
                 btn.classList.remove('hidden');
                 retryBtn.classList.add('hidden');
                 hint.classList.remove('hidden');
-
                 btn.classList.add('recording');
-                btn.innerHTML = '<i class="ti ti-player-stop" style="font-size: 2rem;"></i>';
+                btn.innerHTML = '<i class="ti ti-player-stop"></i>';
                 hint.textContent = '말하고 있어요... 버튼을 눌러 중지';
 
-                // Check for Android to avoid mic conflict
-                const isAndroid = /Android/.test(navigator.userAgent);
-
-                // Start audio visualizer (Skip on Android to prevent conflict)
-                if (!isAndroid) {
-                    try {
-                        await startAudioVisualizer();
-                    } catch (e) {
-                        console.warn('Visualizer start failed:', e);
-                    }
-                } else {
-                    console.log('🤖 Android detected - skipping visualizer to prevent mic conflict');
-                }
-
-                // Hide previous results
                 document.getElementById('accuracyDisplay').classList.add('hidden');
                 document.getElementById('comparisonResult').classList.add('hidden');
 
-                // Timeout safety net for silent failures (especially on Galaxy)
+                const isAndroid = /Android/.test(navigator.userAgent);
+                if (!isAndroid) { try { await startAudioVisualizer(); } catch (e) {} }
+
                 let callbackReceived = false;
                 const timeoutId = setTimeout(() => {
                     if (!callbackReceived && isRecording) {
-                        console.warn('⏰ Recognition timeout - no callback received');
-                        showError('음성 인식 시간 초과 (15초). 기기에서 음성 인식이 지원되지 않을 수 있습니다.');
+                        showError('음성 인식 시간 초과 (15초)');
                         stopRecordingUI();
                     }
-                }, 15000); // 15 second timeout
+                }, 15000);
 
-                // Start speech recognition
                 if (typeof startSpeechRecognition === 'function') {
-                    startSpeechRecognition(sentences[currentIndex].en, (result) => {
+                    startSpeechRecognition(sentences[currentIndex].en, result => {
                         callbackReceived = true;
                         clearTimeout(timeoutId);
-
-                        // IMPORTANT: Stop UI first, then show result
                         stopRecordingUI();
-
-                        if (result.error) {
-                            showError(result.errorMessage || '음성 인식 오류가 발생했습니다.');
-                        } else {
-                            showAccuracy(result.accuracy, result.transcript);
-                        }
+                        if (result.error) showError(result.errorMessage || '음성 인식 오류');
+                        else showAccuracy(result.accuracy, result.transcript);
                     });
                 } else {
                     clearTimeout(timeoutId);
@@ -354,138 +347,87 @@
                     showError('음성인식 모듈을 불러올 수 없습니다.');
                 }
             } else {
-                // Stop recording
-                if (typeof stopSpeechRecognition === 'function') {
-                    stopSpeechRecognition();
-                }
+                if (typeof stopSpeechRecognition === 'function') stopSpeechRecognition();
                 stopRecordingUI();
             }
         }
 
         function stopRecordingUI() {
-            // Stop audio visualizer
             stopAudioVisualizer();
-
             const btn = document.getElementById('recordBtn');
             const retryBtn = document.getElementById('retryBtn');
             const hint = document.getElementById('recordHint');
-
             isRecording = false;
             btn.classList.remove('recording');
-            btn.innerHTML = '<i class="ti ti-microphone" style="font-size: 2rem;"></i>';
-
-            // Hide big button, show small retry button
+            btn.innerHTML = '<i class="ti ti-microphone"></i>';
             btn.classList.add('hidden');
             retryBtn.classList.remove('hidden');
-            retryBtn.style.display = 'flex';
             hint.classList.add('hidden');
         }
 
         function showAccuracy(accuracy, transcript) {
             const display = document.getElementById('accuracyDisplay');
-            const value = document.getElementById('accuracyValue');
-            const circle = display.querySelector('.accuracy-circle');
-            const comparisonDiv = document.getElementById('comparisonResult');
-
+            document.getElementById('accuracyValue').textContent = accuracy + '%';
+            display.querySelector('.accuracy-circle').style.setProperty('--accuracy', accuracy);
             display.classList.remove('hidden');
-            value.textContent = accuracy + '%';
-            circle.style.setProperty('--accuracy', accuracy);
 
-            // Save accuracy to learningProgress
-            const progress = JSON.parse(sessionStorage.getItem('learningProgress') || '{"accuracyScores": []}');
+            const progress = JSON.parse(sessionStorage.getItem('learningProgress') || '{"accuracyScores":[]}');
             progress.accuracyScores = progress.accuracyScores || [];
             progress.accuracyScores.push(accuracy);
             sessionStorage.setItem('learningProgress', JSON.stringify(progress));
 
-            // Show comparison with highlighted differences
             const targetText = sentences[currentIndex].en;
-            if (transcript && transcript.trim()) {
-                const comparisonHtml = compareWords(targetText, transcript);
-                comparisonDiv.innerHTML = comparisonHtml;
+            const compDiv = document.getElementById('comparisonResult');
+            if (transcript?.trim()) {
+                compDiv.innerHTML = compareWords(targetText, transcript);
             } else {
-                // Debug: show that transcript was empty
-                comparisonDiv.innerHTML = `
-                    <div style="color: #F59E0B; font-size: 0.9rem;">
-                        ⚠️ 음성이 인식되지 않았습니다<br>
-                        <small style="color: var(--text-gray);">인식된 텍스트: "${transcript || '(없음)'}"</small>
-                    </div>
-                `;
+                compDiv.innerHTML = `<span style="color:var(--warning)">⚠️ 음성이 인식되지 않았습니다</span>`;
             }
-            comparisonDiv.classList.remove('hidden');
+            compDiv.classList.remove('hidden');
         }
 
-        // Compare target and spoken words, highlight differences
         function compareWords(target, spoken) {
-            const targetWords = target.toLowerCase().replace(/[^\w\s]/g, '').split(/\s+/);
-            const spokenWords = spoken.toLowerCase().replace(/[^\w\s]/g, '').split(/\s+/);
-            const originalTargetWords = target.replace(/[^\w\s]/g, '').split(/\s+/);
-            const originalSpokenWords = spoken.replace(/[^\w\s]/g, '').split(/\s+/);
+            const tWords = target.toLowerCase().replace(/[^\w\s]/g, '').split(/\s+/);
+            const sWords = spoken.toLowerCase().replace(/[^\w\s]/g, '').split(/\s+/);
+            const tOrig = target.replace(/[^\w\s]/g, '').split(/\s+/);
+            const sOrig = spoken.replace(/[^\w\s]/g, '').split(/\s+/);
 
-            // Build target line with highlights
-            let resultHtml = '<div><strong style="color: var(--text-gray);">정답:</strong> ';
-            for (let i = 0; i < originalTargetWords.length; i++) {
-                const word = originalTargetWords[i];
-                const wordLower = word.toLowerCase();
-
-                if (spokenWords.includes(wordLower)) {
-                    resultHtml += `<span style="color: #22C55E; font-weight: 600;">${word}</span> `;
-                } else {
-                    resultHtml += `<span style="color: #EF4444; font-weight: 600; text-decoration: underline;">${word}</span> `;
-                }
-            }
-            resultHtml += '</div>';
-
-            // Build spoken line with highlights (show extra words in orange)
-            resultHtml += '<div style="margin-top: 8px;"><strong style="color: var(--text-gray);">내 발음:</strong> ';
-            for (let i = 0; i < originalSpokenWords.length; i++) {
-                const word = originalSpokenWords[i];
-                const wordLower = word.toLowerCase();
-
-                if (targetWords.includes(wordLower)) {
-                    resultHtml += `<span style="color: #22C55E;">${word}</span> `;
-                } else {
-                    // Extra word not in target - show in orange with strikethrough
-                    resultHtml += `<span style="color: #F59E0B; text-decoration: line-through;">${word}</span> `;
-                }
-            }
-            resultHtml += '</div>';
-
-            return resultHtml;
+            let html = '<div style="margin-bottom:6px"><strong style="color:var(--text-gray);font-size:var(--text-xs)">정답</strong><br>';
+            tOrig.forEach((w, i) => {
+                html += sWords.includes(tWords[i])
+                    ? `<span style="color:var(--success);font-weight:600">${w}</span> `
+                    : `<span style="color:var(--error);font-weight:600;text-decoration:underline">${w}</span> `;
+            });
+            html += '</div><div><strong style="color:var(--text-gray);font-size:var(--text-xs)">내 발음</strong><br>';
+            sOrig.forEach((w, i) => {
+                html += tWords.includes(sWords[i])
+                    ? `<span style="color:var(--success)">${w}</span> `
+                    : `<span style="color:var(--warning);text-decoration:line-through">${w}</span> `;
+            });
+            return html + '</div>';
         }
 
-        function showError(message) {
-            const display = document.getElementById('accuracyDisplay');
+        function showError(msg) {
+            document.getElementById('accuracyDisplay').classList.add('hidden');
             const hint = document.getElementById('recordHint');
-
-            display.classList.add('hidden');
-            hint.innerHTML = '<span style="color: #e53935;">' + message + '</span>';
-            hint.classList.remove('hidden'); // Make sure error is visible!
+            hint.innerHTML = `<span style="color:var(--error)">${msg}</span>`;
+            hint.classList.remove('hidden');
         }
 
         function prevSentence() {
-            if (currentIndex > 0) {
-                currentIndex--;
-                updateSentence();
-            }
+            if (currentIndex > 0) { currentIndex--; updateSentence('right'); }
         }
 
         function nextSentence() {
-            if (currentIndex < sentences.length - 1) {
-                currentIndex++;
-                updateSentence();
-            } else {
-                // Go to next step
-                window.location.href = 'learn-step3.html';
-            }
+            if (currentIndex < sentences.length - 1) { currentIndex++; updateSentence('left'); }
+            else window.location.href = 'learn-step3.html';
         }
     </script>
 
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('../service-worker.js')
-                    .then(reg => console.log('SW registered'))
-                    .catch(err => console.log('SW registration failed: ', err));
+                navigator.serviceWorker.register('../service-worker.js').then(() => {}).catch(() => {});
             });
         }
     </script>
