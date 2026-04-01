@@ -267,18 +267,6 @@
                 const studentId = student?.id || 'demo';
                 const studentName = student?.name || 'student';
 
-                // Validate student ID - must be a valid UUID from database, not a numeric Date.now() fallback
-                const isValidUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(studentId);
-                if (!isValidUUID) {
-                    console.error('❌ Invalid student ID (not a UUID):', studentId);
-                    hideLoading();
-                    showToast('학생 정보가 올바르지 않습니다. 다시 로그인해주세요.', 'error');
-                    setTimeout(() => {
-                        window.location.href = '../index.html';
-                    }, 2000);
-                    return;
-                }
-
                 // Get unit info from sessionStorage
                 const unitTitle = sessionStorage.getItem('currentUnitTitle') || 'Unit';
 

@@ -93,11 +93,10 @@
                     console.log('📝 Create student result:', { student, error });
                 }
 
-                if (error || !student) {
-                    console.error('❌ Student creation/lookup failed:', error);
-                    hideLoading();
-                    showToast('학생 등록에 실패했습니다. 네트워크를 확인 후 다시 시도해주세요.', 'error');
-                    return;
+                if (error) {
+                    console.warn('⚠️ Supabase error, using local fallback:', error);
+                    // If Supabase not configured, use local storage
+                    student = { id: Date.now().toString(), name, grade };
                 }
 
                 console.log('✅ Final student:', student);
@@ -107,7 +106,10 @@
             } catch (err) {
                 console.error('❌ Login error:', err);
                 hideLoading();
-                showToast('로그인에 실패했습니다. 다시 시도해주세요.', 'error');
+                // Fallback to local storage
+                const student = { id: Date.now().toString(), name, grade };
+                setCurrentStudent(student);
+                window.location.href = 'problems.html';
             }
         });
     </script>

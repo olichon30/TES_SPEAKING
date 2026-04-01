@@ -31,7 +31,7 @@
 
         .stats-row {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             gap: 12px;
             margin-bottom: 20px;
         }
@@ -39,31 +39,20 @@
         .stat-card {
             background: var(--bg-white);
             border-radius: var(--radius-lg);
-            padding: 24px 16px;
+            padding: 16px;
             text-align: center;
             box-shadow: var(--shadow-sm);
-            border: 1px solid var(--border);
         }
 
         .stat-card .number {
-            font-size: 2rem;
+            font-size: 1.5rem;
             font-weight: 700;
-            color: var(--text-dark);
-            display: flex;
-            align-items: baseline;
-            justify-content: center;
-            gap: 4px;
-        }
-
-        .stat-card .number span {
-            font-size: 1rem;
-            font-weight: 500;
+            color: var(--primary);
         }
 
         .stat-card .label {
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             color: var(--text-gray);
-            margin-bottom: 8px;
         }
 
         .student-list {
@@ -194,35 +183,27 @@
         }
 
         .filter-tabs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
+            display: flex;
             gap: 8px;
             margin-bottom: 16px;
-            background: var(--bg-light);
-            padding: 6px;
-            border-radius: var(--radius-lg);
+            overflow-x: auto;
+            padding-bottom: 4px;
         }
 
         .filter-tab {
-            padding: 12px;
-            border-radius: var(--radius-md);
+            padding: 8px 16px;
+            border-radius: 20px;
             border: none;
-            background: transparent;
+            background: var(--bg-light);
             color: var(--text-gray);
-            font-size: 0.9rem;
-            font-weight: 600;
+            font-size: 0.85rem;
             cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: all 0.2s;
+            white-space: nowrap;
         }
 
         .filter-tab.active {
-            background: var(--bg-white);
-            color: var(--primary);
-            box-shadow: var(--shadow-sm);
+            background: var(--primary);
+            color: white;
         }
     </style>
     <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png">
@@ -251,7 +232,7 @@
 
         <div class="content-area" style="padding-bottom: 20px;">
             <!-- Quick Menu (moved to top) -->
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px;">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px;">
                 <a href="students.html" style="text-decoration: none;">
                     <div
                         style="background: var(--bg-white); border-radius: var(--radius-lg); padding: 16px; text-align: center; box-shadow: var(--shadow-sm);">
@@ -273,47 +254,34 @@
                         <p style="margin: 8px 0 0; font-size: 0.8rem; color: var(--text-dark);">학습반</p>
                     </div>
                 </a>
-                <a href="recovery.html" style="text-decoration: none;">
-                    <div
-                        style="background: var(--bg-white); border-radius: var(--radius-lg); padding: 16px; text-align: center; box-shadow: var(--shadow-sm); border: 1px solid #FED7AA;">
-                        <i class="ti ti-arrows-transfer-down" style="font-size: 1.5rem; color: #EA580C;"></i>
-                        <p style="margin: 8px 0 0; font-size: 0.8rem; color: var(--text-dark);">녹화 복구</p>
-                    </div>
-                </a>
             </div>
 
             <!-- Stats (moved below menu) -->
             <div class="stats-row">
                 <div class="stat-card">
-                    <div class="label">총 등록 학생</div>
-                    <div class="number" id="totalStudents">0<span>명</span></div>
+                    <div class="number" id="totalStudents">0</div>
+                    <div class="label">전체 학생</div>
                 </div>
                 <div class="stat-card">
-                    <div class="label" style="color: #4F46E5; font-weight: 600;">총 시험 건수</div>
-                    <div class="number" id="totalTests" style="color: #4F46E5;">0<span>건</span></div>
+                    <div class="number" id="recordedStudents">0</div>
+                    <div class="label">녹화 완료</div>
                 </div>
+                <div class="stat-card">
+                    <div class="number" id="todayRecordings">0</div>
+                    <div class="label">오늘 녹화</div>
+                </div>
+            </div>
+
+            <!-- Search -->
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="학생 이름 검색..." oninput="filterStudents()">
             </div>
 
             <!-- Filter Tabs -->
             <div class="filter-tabs">
-                <button class="filter-tab active" data-filter="date" onclick="setFilter('date')">
-                    <i class="ti ti-calendar-event"></i> 날짜별 보기
-                </button>
-                <button class="filter-tab" data-filter="all" onclick="setFilter('all')">
-                    <i class="ti ti-users"></i> 전체 학생 보기
-                </button>
-            </div>
-            
-            <!-- Date Picker (visible in date view) -->
-            <div id="datePickerContainer" style="margin-bottom: 16px;">
-                <input type="date" id="datePicker" class="form-input" onchange="renderStudents()" 
-                    style="padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); width: 100%; font-family: inherit; color: var(--text-dark); background-color: var(--bg-white);">
-            </div>
-
-            <!-- Search (visible in all view) -->
-            <div class="search-box" id="searchBoxContainer" style="position: relative; display: none;">
-                <i class="ti ti-search" style="position: absolute; left: 16px; top: 16px; color: var(--text-light); font-size: 1.2rem;"></i>
-                <input type="text" id="searchInput" placeholder="학생 이름 검색..." oninput="filterStudents()" style="padding-left: 44px; width: 100%;">
+                <button class="filter-tab active" data-filter="all" onclick="setFilter('all')">전체</button>
+                <button class="filter-tab" data-filter="recorded" onclick="setFilter('recorded')">녹화 있음</button>
+                <button class="filter-tab" data-filter="not-recorded" onclick="setFilter('not-recorded')">녹화 없음</button>
             </div>
 
             <!-- Student List -->
@@ -330,7 +298,7 @@
     <script>
         let allStudents = [];
         let studentRecordings = {};
-        let currentFilter = 'date';
+        let currentFilter = 'all';
 
         document.addEventListener('DOMContentLoaded', async () => {
             // Auth guard: check teacher session
@@ -423,140 +391,82 @@
 
         function updateStats() {
             const total = allStudents.length;
-            let testCount = 0;
+            const recorded = allStudents.filter(s => (studentRecordings[s.id] || []).length > 0).length;
+
+            // Count today's recordings
+            const today = new Date().toDateString();
+            let todayCount = 0;
             for (const studentId in studentRecordings) {
-                testCount += (studentRecordings[studentId] || []).length;
+                for (const rec of studentRecordings[studentId]) {
+                    if (rec.created_at && new Date(rec.created_at).toDateString() === today) {
+                        todayCount++;
+                    }
+                }
             }
 
-            document.getElementById('totalStudents').innerHTML = total + '<span>명</span>';
-            const totalTestsEl = document.getElementById('totalTests');
-            if(totalTestsEl) totalTestsEl.innerHTML = testCount + '<span>건</span>';
-            
-            // Set date picker default to today
-            const today = new Date();
-            const y = today.getFullYear();
-            const m = String(today.getMonth() + 1).padStart(2, '0');
-            const d = String(today.getDate()).padStart(2, '0');
-            const dateInput = document.getElementById('datePicker');
-            if(dateInput && !dateInput.value) {
-                dateInput.value = `${y}-${m}-${d}`;
-            }
+            document.getElementById('totalStudents').textContent = total;
+            document.getElementById('recordedStudents').textContent = recorded;
+            document.getElementById('todayRecordings').textContent = todayCount;
         }
 
         function renderStudents() {
             const searchTerm = document.getElementById('searchInput').value.toLowerCase();
             const list = document.getElementById('studentList');
 
-            if (allStudents.length === 0) {
+            let filtered = allStudents.filter(s => {
+                const matchesSearch = s.name.toLowerCase().includes(searchTerm);
+                const hasRecording = (studentRecordings[s.id] || []).length > 0;
+
+                if (currentFilter === 'recorded' && !hasRecording) return false;
+                if (currentFilter === 'not-recorded' && hasRecording) return false;
+
+                return matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                const isEmptyDatabase = allStudents.length === 0;
                 list.innerHTML = `
                     <div class="empty-state">
                         <i class="ti ti-users-group" style="font-size: 3rem; color: var(--text-light);"></i>
-                        <p>아직 등록된 학생이 없습니다</p>
-                        <p style="font-size: 0.85rem; color: var(--text-gray);">학생이 앱에 로그인하면 자동으로 등록됩니다</p>
+                        <p>${isEmptyDatabase ? '아직 등록된 학생이 없습니다' : '검색 결과가 없습니다'}</p>
+                        ${isEmptyDatabase ? '<p style="font-size: 0.85rem; color: var(--text-gray);">학생이 앱에 로그인하면 자동으로 등록됩니다</p>' : ''}
                     </div>
                 `;
                 return;
             }
 
-            if (currentFilter === 'all') {
-                let sortedStudents = [...allStudents].map(s => {
-                    const recs = studentRecordings[s.id] || [];
-                    const lastRec = recs.length > 0 ? recs.sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))[0] : null;
-                    return { ...s, lastRecTime: lastRec ? new Date(lastRec.created_at).getTime() : 0, recs };
-                }).sort((a, b) => {
-                    if (a.lastRecTime !== b.lastRecTime) return b.lastRecTime - a.lastRecTime;
-                    return a.name.localeCompare(b.name, 'ko');
-                });
+            list.innerHTML = filtered.map(student => {
+                const recordings = studentRecordings[student.id] || [];
+                const hasRecording = recordings.length > 0;
+                const lastRecording = recordings.sort((a, b) =>
+                    new Date(b.created_at || 0) - new Date(a.created_at || 0)
+                )[0];
 
-                if(searchTerm) {
-                    sortedStudents = sortedStudents.filter(s => s.name.toLowerCase().includes(searchTerm));
-                }
+                const lastDate = lastRecording?.created_at
+                    ? new Date(lastRecording.created_at).toLocaleDateString('ko-KR', {
+                        month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+                    })
+                    : '-';
 
-                if (sortedStudents.length === 0) {
-                     list.innerHTML = `<div class="empty-state">검색 결과가 없습니다</div>`;
-                     return;
-                }
+                const initial = student.name.charAt(0);
 
-                list.innerHTML = sortedStudents.map(student => {
-                    const hasRecording = student.recs.length > 0;
-                    const lastDate = student.lastRecTime > 0
-                        ? new Date(student.lastRecTime).toLocaleDateString('ko-KR', {
-                            month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-                        })
-                        : '-';
-                    const initial = student.name.charAt(0);
-
-                    return `
-                        <div class="student-card" onclick="viewStudentRecordings('${student.id}', '${student.name}')" style="margin-bottom: 12px;">
-                            <div class="student-avatar">${initial}</div>
-                            <div class="student-info">
-                                <div class="student-name">${student.name}</div>
-                                <div class="student-meta">${student.grade || ''} · 녹화 ${student.recs.length}개</div>
-                            </div>
-                            <div class="student-status">
-                                <span class="recording-badge ${hasRecording ? 'has-recording' : 'no-recording'}">
-                                    <i class="ti ti-${hasRecording ? 'video' : 'video-off'}"></i>
-                                    ${hasRecording ? '녹화 있음' : '녹화 없음'}
-                                </span>
-                                <span class="last-activity">${lastDate}</span>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            } else {
-                // View by Date mode
-                const selectedDateStr = document.getElementById('datePicker').value; // YYYY-MM-DD
-                
-                let allRecs = [];
-                for (const student of allStudents) {
-                    const recs = studentRecordings[student.id] || [];
-                    for(const r of recs) {
-                        const recTime = new Date(r.created_at || 0);
-                        const ry = recTime.getFullYear();
-                        const rm = String(recTime.getMonth() + 1).padStart(2, '0');
-                        const rd = String(recTime.getDate()).padStart(2, '0');
-                        const recDateStr = `${ry}-${rm}-${rd}`;
-                        
-                        if (!selectedDateStr || recDateStr === selectedDateStr) {
-                            allRecs.push({
-                                student: student,
-                                recording: r,
-                                time: recTime
-                            });
-                        }
-                    }
-                }
-
-                if(allRecs.length === 0) {
-                     list.innerHTML = `
-                     <div class="empty-state">
-                        <i class="ti ti-calendar-off" style="font-size: 3rem; color: var(--text-light);"></i>
-                        <p>해당 날짜에 녹화 기록이 없습니다</p>
-                     </div>`;
-                     return;
-                }
-
-                // Sort recordings descending by time
-                allRecs.sort((a, b) => b.time - a.time);
-                
-                list.innerHTML = allRecs.map(item => {
-                    const timeStr = item.time.toLocaleTimeString('ko-KR', {hour: '2-digit', minute: '2-digit'});
-                    const recName = item.recording.name.split('/')[1] || item.recording.name;
-                    return `
-                    <div class="student-card" onclick="viewStudentRecordings('${item.student.id}', '${item.student.name}')" style="margin-bottom: 12px; border: 1px solid var(--border); box-shadow: none;">
+                return `
+                    <div class="student-card" onclick="viewStudentRecordings('${student.id}', '${student.name}')">
+                        <div class="student-avatar">${initial}</div>
                         <div class="student-info">
-                            <div class="student-name" style="font-weight:700;">${item.student.name} <span class="text-light" style="font-size:0.8rem; font-weight:normal; margin-left: 8px;">${item.student.grade || ''}</span></div>
-                            <div class="student-meta" style="color: var(--primary); font-weight: 500; margin-top: 4px;">${timeStr} · ${recName.replace('.webm','')}</div>
+                            <div class="student-name">${student.name}</div>
+                            <div class="student-meta">${student.grade || ''} · 녹화 ${recordings.length}개</div>
                         </div>
                         <div class="student-status">
-                            <span class="recording-badge has-recording" style="background: var(--bg-light); color: var(--text-dark);">
-                                확인 <i class="ti ti-chevron-right" style="margin-left:2px;"></i>
+                            <span class="recording-badge ${hasRecording ? 'has-recording' : 'no-recording'}">
+                                <i class="ti ti-${hasRecording ? 'video' : 'video-off'}"></i>
+                                ${hasRecording ? '녹화 있음' : '녹화 없음'}
                             </span>
+                            <span class="last-activity">${lastDate}</span>
                         </div>
                     </div>
-                    `;
-                }).join('');
-            }
+                `;
+            }).join('');
         }
 
         function filterStudents() {
@@ -568,10 +478,6 @@
             document.querySelectorAll('.filter-tab').forEach(tab => {
                 tab.classList.toggle('active', tab.dataset.filter === filter);
             });
-            
-            document.getElementById('datePickerContainer').style.display = filter === 'date' ? 'block' : 'none';
-            document.getElementById('searchBoxContainer').style.display = filter === 'all' ? 'block' : 'none';
-            
             renderStudents();
         }
 

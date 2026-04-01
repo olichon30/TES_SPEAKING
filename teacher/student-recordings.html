@@ -219,6 +219,7 @@
                     return;
                 }
 
+                // Get recordings for this student
                 const { data: files, error } = await client
                     .storage
                     .from('recordings')
@@ -276,6 +277,7 @@
                     })
                     : '날짜 없음';
 
+                // Parse filename for Unit info
                 const unitMatch = rec.name.match(/_U(\d+)_/);
                 const unitNum = unitMatch ? `Unit ${unitMatch[1]}` : '녹화';
 
@@ -324,6 +326,7 @@
             const parent = btn.closest('.lang-toggle');
             parent.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
+            // TODO: Toggle script content between EN/KR
         }
 
         async function downloadVideo(url, filename) {
@@ -365,6 +368,7 @@
 
         async function shareVideo(id) {
             try {
+                // Find recording
                 const rec = recordings.find(r => r.id === id);
                 if (!rec) {
                     showToast('녹화 정보를 찾을 수 없습니다', 'error');
@@ -373,64 +377,61 @@
 
                 showToast('공유 링크 생성 중...');
 
-                const client = await getSupabase();
+                // 1. Get Public Video URL
                 const path = `${studentId}/${rec.name}`;
-                const { data: urlData } = client.storage.from('recordings').getPublicUrl(path);
+                const { data: urlData } = supabaseClient.storage.from('recordings').getPublicUrl(path);
                 const publicUrl = urlData.publicUrl;
 
-                // Fetch script if available
-                let scriptEn = '', scriptKr = '';
+                // 2. Fetch Script (Problem)
+                let scriptEn = '';
+                let scriptKr = '';
+
                 if (rec.problem_id) {
+                    // We try to fetch problem details. Since teacher is logged in, this should work.
+                    // We need to use getProblemById from supabase.js (make sure it's available or use direct query)
+                    // Assuming getProblemById is available and imported.
                     try {
-                        const { data: prob } = await client
+                        // Quick direct query to be safe given context constraints
+                        const { data: prob } = await supabaseClient
                             .from('problems')
                             .select('sentence_en, sentence_kr')
                             .eq('id', rec.problem_id)
                             .single();
+
                         if (prob) {
                             scriptEn = prob.sentence_en;
                             scriptKr = prob.sentence_kr;
+                        } else {
+                            // Check samples/fallback if DB failed or empty
+                            const samples = [
+                                { id: '1', sentence_kr: '나는 학교에 갑니다.', sentence_en: 'I go to school.' },
+                                { id: '2', sentence_kr: '오늘 날씨가 좋습니다.', sentence_en: 'The weather is nice today.' },
+                                { id: '3', sentence_kr: '저는 영어를 공부합니다.', sentence_en: 'I study English.' }
+                            ];
+                            const sample = samples.find(s => s.id == rec.problem_id);
+                            if (sample) {
+                                scriptEn = sample.sentence_en;
+                                scriptKr = sample.sentence_kr;
+                            }
                         }
                     } catch (e) { console.warn('Script fetch failed', e); }
                 }
 
-                // Generate 7-char short code
-                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
-                let code = '';
-                for (let i = 0; i < 7; i++) {
-                    code += chars.charAt(Math.floor(Math.random() * chars.length));
-                }
+                // 3. Construct URL
+                const params = new URLSearchParams();
+                params.append('video', publicUrl);
+                params.append('name', studentName || '학생');
+                params.append('date', rec.created_at);
+                if (scriptEn) params.append('scriptEn', scriptEn);
+                if (scriptKr) params.append('scriptKr', scriptKr);
+                if (rec.feedback) params.append('feedback', rec.feedback);
+                if (rec.stickers) params.append('stickers', rec.stickers);
 
-                // Save to shared_links table
-                const { error: insertErr } = await client
-                    .from('shared_links')
-                    .insert([{
-                        code: code,
-                        video_url: publicUrl,
-                        student_name: studentName || '학생',
-                        recorded_at: rec.created_at,
-                        script_en: scriptEn || null,
-                        script_kr: scriptKr || null,
-                        feedback: rec.feedback || null,
-                        stickers: rec.stickers || null
-                    }]);
+                const shareUrl = `${window.location.origin}/pages/share-recording.html?${params.toString()}`;
 
-                if (insertErr) {
-                    console.error('shared_links insert error:', insertErr);
-                    // Fallback: use legacy long URL
-                    const params = new URLSearchParams();
-                    params.append('video', publicUrl);
-                    params.append('name', studentName || '학생');
-                    const shareUrl = `${window.location.origin}/pages/share-recording.html?${params.toString()}`;
-                    await navigator.clipboard.writeText(shareUrl);
-                    showToast('공유 링크 복사됨 (긴 링크)', 'success');
-                    return;
-                }
-
-                // Short URL!
-                const shareUrl = `${window.location.origin}/pages/share-recording.html?c=${code}`;
+                // 4. Copy
                 await navigator.clipboard.writeText(shareUrl);
-                showToast('짧은 공유 링크가 복사되었습니다!', 'success');
+                showToast('공유 링크가 복사되었습니다!', 'success');
 
             } catch (err) {
                 console.error('Share failed', err);
