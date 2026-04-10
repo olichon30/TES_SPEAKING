@@ -111,7 +111,7 @@
 
         .file-row {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             gap: 12px;
             padding: 12px 0;
             border-bottom: 1px solid #f1f5f9;
@@ -119,6 +119,42 @@
 
         .file-row:last-child {
             border-bottom: none;
+        }
+
+        .file-preview {
+            width: 140px;
+            min-width: 140px;
+            aspect-ratio: 16/9;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .file-preview video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .file-preview .play-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.3);
+            transition: opacity 0.2s;
+        }
+
+        .file-preview .play-overlay i {
+            font-size: 2rem;
+            color: white;
+        }
+
+        .file-preview:hover .play-overlay {
+            opacity: 0;
         }
 
         .file-icon {
@@ -428,19 +464,26 @@
                                    placeholder="새 학생 이름 입력" 
                                    style="display:none; width:100%; margin-top:6px; padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius-md); font-family:inherit;">
                         </div>
-                        ${orphan.files.map(f => `
+                        ${orphan.files.map(f => {
+                            const videoUrl = getFilePublicUrl(f.path);
+                            return `
                         <div class="file-row">
-                            <i class="ti ti-video file-icon"></i>
+                            <div class="file-preview" onclick="togglePreview(this)">
+                                <video preload="metadata" muted>
+                                    <source src="${videoUrl}" type="video/webm">
+                                </video>
+                                <div class="play-overlay"><i class="ti ti-player-play"></i></div>
+                            </div>
                             <div class="file-info">
                                 <div class="file-name">${f.name}</div>
                                 <div class="file-parsed">
                                     감지된 이름: <span class="detected-name">${f.studentName}</span>
-                                    ${f.unitInfo ? ` · ${f.unitInfo}` : ''}
-                                    ${f.displayDate ? ` · ${f.displayDate}` : ''}
+                                    ${f.unitInfo ? ' · ' + f.unitInfo : ''}
+                                    ${f.displayDate ? ' · ' + f.displayDate : ''}
                                 </div>
                             </div>
-                        </div>
-                        `).join('')}
+                        </div>`;
+                        }).join('')}
                     </div>
                 </div>
                 `;
@@ -604,6 +647,24 @@
             line.textContent = message;
             logArea.appendChild(line);
             logArea.scrollTop = logArea.scrollHeight;
+        }
+
+        function getFilePublicUrl(path) {
+            return `${SUPABASE_URL}/storage/v1/object/public/recordings/${path}`;
+        }
+
+        function togglePreview(el) {
+            const video = el.querySelector('video');
+            const overlay = el.querySelector('.play-overlay');
+            if (video.paused) {
+                video.play();
+                overlay.style.display = 'none';
+                video.controls = true;
+            } else {
+                video.pause();
+                overlay.style.display = 'flex';
+                video.controls = false;
+            }
         }
     </script>
 
