@@ -295,6 +295,39 @@
                     return;
                 }
 
+                // Save script metadata alongside recording
+                try {
+                    const sentences = JSON.parse(sessionStorage.getItem('currentSentences') || '[]');
+                    const textbook = JSON.parse(sessionStorage.getItem('currentTextbook') || '{}');
+                    const unitData = JSON.parse(sessionStorage.getItem('currentUnit') || '{}');
+
+                    if (sentences.length > 0 && videoUrl) {
+                        const client = await getSupabase();
+                        // Extract the filename from videoUrl to create matching JSON name
+                        const urlParts = videoUrl.split('/');
+                        const videoFileName = urlParts[urlParts.length - 1];
+                        const jsonFileName = videoFileName.replace('.webm', '.json');
+                        const jsonPath = `${studentId}/${jsonFileName}`;
+
+                        const metadata = {
+                            textbook: textbook.name || '',
+                            unit: unitData.name || unitTitle,
+                            sentences: sentences,
+                            recordedAt: new Date().toISOString()
+                        };
+
+                        await client.storage
+                            .from('recordings')
+                            .upload(jsonPath, new Blob([JSON.stringify(metadata)], { type: 'application/json' }), {
+                                contentType: 'application/json',
+                                upsert: true
+                            });
+                        console.log('📝 Script metadata saved:', jsonPath);
+                    }
+                } catch (metaErr) {
+                    console.warn('Script metadata save failed (non-critical):', metaErr);
+                }
+
                 if (videoUrl) {
                     sessionStorage.setItem('recordingUrl', videoUrl);
                     showToast('성공적으로 제출되었습니다!', 'success');

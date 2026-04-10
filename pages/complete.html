@@ -313,10 +313,22 @@
                 for (let i = 0; i < 7; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
 
                 if (client) {
+                    // Get script data from session
+                    let scriptEn = '', scriptKr = '';
+                    try {
+                        const sentences = JSON.parse(sessionStorage.getItem('currentSentences') || '[]');
+                        if (sentences.length > 0) {
+                            scriptEn = sentences.map(s => s.en || '').join('\n');
+                            scriptKr = sentences.map(s => s.kr || '').join('\n');
+                        }
+                    } catch (e) {}
+
                     const { error } = await client.from('shared_links').insert([{
                         code, video_url: recordingUrl,
                         student_name: student?.name || '학생',
-                        recorded_at: new Date().toISOString()
+                        recorded_at: new Date().toISOString(),
+                        script_en: scriptEn || null,
+                        script_kr: scriptKr || null
                     }]);
                     if (!error) {
                         const shortUrl = `${window.location.origin}/pages/share-recording.html?c=${code}`;
