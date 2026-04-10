@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tes-speaking-v2';
+const CACHE_NAME = 'tes-speaking-v3';
 const URLS_TO_CACHE = [
     '/',
     '/index.html',
@@ -24,10 +24,12 @@ self.addEventListener('install', event => {
 // Fetch Event - Network First strategy
 // Always tries network first, falls back to cache if offline
 self.addEventListener('fetch', event => {
+    // Only cache GET requests (POST/PUT/DELETE can't be cached)
+    if (event.request.method !== 'GET') return;
+
     event.respondWith(
         fetch(event.request)
             .then(response => {
-                // Got network response - cache it and return
                 if (response && response.status === 200) {
                     const responseToCache = response.clone();
                     caches.open(CACHE_NAME)
@@ -38,7 +40,6 @@ self.addEventListener('fetch', event => {
                 return response;
             })
             .catch(() => {
-                // Network failed - try cache
                 return caches.match(event.request);
             })
     );
