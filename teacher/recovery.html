@@ -228,6 +228,23 @@
             cursor: not-allowed;
         }
 
+        .btn-delete-file {
+            padding: 6px 10px;
+            background: #FEE2E2;
+            color: #DC2626;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            font-family: inherit;
+            white-space: nowrap;
+            transition: background 0.2s;
+        }
+
+        .btn-delete-file:hover {
+            background: #FECACA;
+        }
+
         .btn-scan {
             padding: 12px 24px;
             background: #4F46E5;
@@ -467,7 +484,7 @@
                         ${orphan.files.map(f => {
                             const videoUrl = getFilePublicUrl(f.path);
                             return `
-                        <div class="file-row">
+                        <div class="file-row" id="file-${f.path.replace(/[\W]/g, '_')}">
                             <div class="file-preview" onclick="togglePreview(this)">
                                 <video preload="metadata" muted>
                                     <source src="${videoUrl}" type="video/webm">
@@ -482,6 +499,9 @@
                                     ${f.displayDate ? ' · ' + f.displayDate : ''}
                                 </div>
                             </div>
+                            <button class="btn-delete-file" onclick="deleteFile('${f.path}', this)">
+                                <i class="ti ti-trash"></i> 삭제
+                            </button>
                         </div>`;
                         }).join('')}
                     </div>
@@ -647,6 +667,44 @@
             line.textContent = message;
             logArea.appendChild(line);
             logArea.scrollTop = logArea.scrollHeight;
+        }
+
+        async function deleteFile(path, btnEl) {
+            if (!confirm('이 녹화를 영구 삭제하시겠습니까?')) return;
+
+            btnEl.disabled = true;
+            btnEl.innerHTML = '<i class="ti ti-loader" style="animation: spin 1s linear infinite;"></i>';
+
+            try {
+                const client = await getSupabase();
+                const { error } = await client.storage.from('recordings').remove([path]);
+
+                if (error) {
+                    alert('삭제 실패: ' + error.message);
+                    btnEl.disabled = false;
+                    btnEl.innerHTML = '<i class="ti ti-trash"></i> 삭제';
+                    return;
+                }
+
+                // Remove from UI
+                const rowId = 'file-' + path.replace(/[\W]/g, '_');
+                const row = document.getElementById(rowId);
+                if (row) {
+                    row.style.opacity = '0.3';
+                    row.style.pointerEvents = 'none';
+                    setTimeout(() => row.remove(), 300);
+                }
+
+                // Update orphanFolders data
+                for (const orphan of orphanFolders) {
+                    orphan.files = orphan.files.filter(f => f.path !== path);
+                }
+
+            } catch (e) {
+                alert('삭제 오류: ' + e.message);
+                btnEl.disabled = false;
+                btnEl.innerHTML = '<i class="ti ti-trash"></i> 삭제';
+            }
         }
 
         function getFilePublicUrl(path) {
