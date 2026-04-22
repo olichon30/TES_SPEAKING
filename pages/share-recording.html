@@ -259,30 +259,13 @@
                     });
                 }
 
-                // Script
+                // Script - English only, no numbering
                 const scriptContainer = document.getElementById('scriptContent');
-                if (data.script_en || data.script_kr) {
-                    const enLines = (data.script_en || '').split('\n').filter(l => l.trim());
-                    const krLines = (data.script_kr || '').split('\n').filter(l => l.trim());
-                    const count = Math.max(enLines.length, krLines.length);
-
-                    if (count > 1) {
-                        // Numbered sentence list
-                        let html = '<ol style="padding-left:20px; margin:0;">';
-                        for (let i = 0; i < count; i++) {
-                            html += `<li style="margin-bottom:12px;">`;
-                            if (enLines[i]) html += `<p style="font-size:0.95rem; font-weight:500; margin:0 0 2px;">${enLines[i]}</p>`;
-                            if (krLines[i]) html += `<p style="font-size:0.85rem; color:var(--text-gray); margin:0;">${krLines[i]}</p>`;
-                            html += '</li>';
-                        }
-                        html += '</ol>';
-                        scriptContainer.innerHTML = html;
-                    } else {
-                        scriptContainer.innerHTML = `
-                            <p style="font-size:1rem; font-weight:500; margin-bottom:8px;">${enLines[0] || ''}</p>
-                            <p style="color:var(--text-gray); font-size:0.9rem;">${krLines[0] || ''}</p>
-                        `;
-                    }
+                if (data.script_en) {
+                    const enLines = data.script_en.split('\n').filter(l => l.trim());
+                    scriptContainer.innerHTML = enLines.map(line => 
+                        `<p style="font-size:0.95rem; line-height:1.7; margin-bottom:4px;">${line}</p>`
+                    ).join('');
                 }
 
                 // Feedback
@@ -338,40 +321,18 @@
             }
 
             const scriptContainer = document.getElementById('scriptContent');
-            if (scriptEn || scriptKr) {
-                const enLines = (scriptEn || '').split('\n').filter(l => l.trim());
-                const krLines = (scriptKr || '').split('\n').filter(l => l.trim());
-                const count = Math.max(enLines.length, krLines.length);
-
-                if (count > 1) {
-                    let html = '<ol style="padding-left:20px; margin:0;">';
-                    for (let i = 0; i < count; i++) {
-                        html += `<li style="margin-bottom:12px;">`;
-                        if (enLines[i]) html += `<p style="font-size:0.95rem; font-weight:500; margin:0 0 2px;">${enLines[i]}</p>`;
-                        if (krLines[i]) html += `<p style="font-size:0.85rem; color:var(--text-gray); margin:0;">${krLines[i]}</p>`;
-                        html += '</li>';
-                    }
-                    html += '</ol>';
-                    scriptContainer.innerHTML = html;
-                } else {
-                    scriptContainer.innerHTML = `
-                        <p style="font-size:1rem; font-weight:500; margin-bottom:8px;">${enLines[0] || ''}</p>
-                        <p style="color:var(--text-gray); font-size:0.9rem;">${krLines[0] || ''}</p>
-                    `;
-                }
+            if (scriptEn) {
+                const enLines = scriptEn.split('\n').filter(l => l.trim());
+                scriptContainer.innerHTML = enLines.map(line => 
+                    `<p style="font-size:0.95rem; line-height:1.7; margin-bottom:4px;">${line}</p>`
+                ).join('');
             } else if (scriptRaw) {
                 try {
                     const parsed = JSON.parse(scriptRaw);
                     if (Array.isArray(parsed)) {
-                        let html = '<ol style="padding-left:20px; margin:0;">';
-                        parsed.forEach(s => {
-                            html += `<li style="margin-bottom:12px;">`;
-                            html += `<p style="font-size:0.95rem; font-weight:500; margin:0 0 2px;">${s.en || ''}</p>`;
-                            if (s.kr) html += `<p style="font-size:0.85rem; color:var(--text-gray); margin:0;">${s.kr}</p>`;
-                            html += '</li>';
-                        });
-                        html += '</ol>';
-                        scriptContainer.innerHTML = html;
+                        scriptContainer.innerHTML = parsed.map(s => 
+                            `<p style="font-size:0.95rem; line-height:1.7; margin-bottom:4px;">${s.en || ''}</p>`
+                        ).join('');
                     } else {
                         scriptContainer.textContent = scriptRaw;
                     }

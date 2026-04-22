@@ -334,6 +334,9 @@
                 } else {
                     showToast('녹화가 성공적으로 제출되었습니다!', 'success');
                 }
+
+                // Auto-cleanup old recordings in background (7 days)
+                cleanupOldRecordings(studentId).catch(() => {});
                 
                 // Add a small delay so user can read the toast before navigating
                 setTimeout(() => {

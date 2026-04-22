@@ -654,6 +654,41 @@ async function uploadVideo(file, studentId, studentName = '', unitTitle = '') {
     return { data: urlData.publicUrl, error: null };
 }
 
+// Auto-cleanup: delete recordings older than 7 days for a student
+async function cleanupOldRecordings(studentId, keepDays = 7) {
+    try {
+        const client = await getSupabase();
+        if (!client || !studentId) return;
+
+        const { data: files, error } = await client.storage
+            .from('recordings')
+            .list(studentId, { limit: 200 });
+
+        if (error || !files) return;
+
+        const cutoff = new Date();
+        cutoff.setDate(cutoff.getDate() - keepDays);
+
+        const oldFiles = files.filter(f => {
+            if (!f.created_at) return false;
+            return new Date(f.created_at) < cutoff;
+        });
+
+        if (oldFiles.length === 0) return;
+
+        const paths = oldFiles.map(f => `${studentId}/${f.name}`);
+        const { error: delError } = await client.storage
+            .from('recordings')
+            .remove(paths);
+
+        if (!delError) {
+            console.log(`🗑️ Auto-cleanup: deleted ${oldFiles.length} old files for ${studentId}`);
+        }
+    } catch (e) {
+        console.warn('Auto-cleanup failed (non-critical):', e);
+    }
+}
+
 // ============================================
 // Teacher Auth Functions
 // ============================================
