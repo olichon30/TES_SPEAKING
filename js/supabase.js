@@ -682,11 +682,90 @@ async function cleanupOldRecordings(studentId, keepDays = 7) {
             .remove(paths);
 
         if (!delError) {
+            const urlPatterns = oldFiles.map(f => `video_url.like.%${studentId}/${f.name}`);
+            await client
+                .from('recordings')
+                .delete()
+                .eq('student_id', studentId)
+                .or(urlPatterns.join(','));
+
             console.log(`🗑️ Auto-cleanup: deleted ${oldFiles.length} old files for ${studentId}`);
         }
     } catch (e) {
         console.warn('Auto-cleanup failed (non-critical):', e);
     }
+}
+
+// Count recordings older than keepDays (for teacher UI)
+async function countOldRecordings(keepDays = 7) {
+    const client = await getSupabase();
+    if (!client) return 0;
+
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - keepDays);
+
+    let query = client
+        .from('recordings')
+        .select('id', { count: 'exact', head: true })
+        .lt('created_at', cutoff.toISOString());
+
+    const academyId = getCurrentAcademyId();
+    if (academyId) query = query.eq('academy_id', academyId);
+
+    const { count } = await query;
+    return count || 0;
+}
+
+// Teacher-triggered cleanup: deletes storage files (Firebase + Supabase) AND DB records
+async function cleanupAllOldRecordingsForTeacher(keepDays = 7, onProgress = null) {
+    const client = await getSupabase();
+    if (!client) return { deleted: 0, error: 'Supabase not initialized' };
+
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - keepDays);
+
+    let query = client
+        .from('recordings')
+        .select('id, video_url, student_id')
+        .lt('created_at', cutoff.toISOString());
+
+    const academyId = getCurrentAcademyId();
+    if (academyId) query = query.eq('academy_id', academyId);
+
+    const { data: oldRecordings, error } = await query;
+    if (error) return { deleted: 0, error: error.message };
+    if (!oldRecordings || oldRecordings.length === 0) return { deleted: 0, error: null };
+
+    const ids = [];
+    let deleted = 0;
+
+    for (const rec of oldRecordings) {
+        try {
+            if (rec.video_url) {
+                if (rec.video_url.includes('firebasestorage.googleapis.com')) {
+                    if (typeof window.deleteVideoFromFirebase === 'function') {
+                        await window.deleteVideoFromFirebase(rec.video_url);
+                    }
+                } else if (rec.video_url.includes('supabase')) {
+                    const match = rec.video_url.match(/\/object\/public\/recordings\/(.+)$/);
+                    if (match) {
+                        await client.storage.from('recordings').remove([decodeURIComponent(match[1])]);
+                    }
+                }
+            }
+        } catch (e) {
+            // File may already be missing — still remove the DB record
+        }
+        ids.push(rec.id);
+        deleted++;
+        if (onProgress) onProgress(deleted, oldRecordings.length);
+    }
+
+    if (ids.length > 0) {
+        await client.from('recordings').delete().in('id', ids);
+    }
+
+    return { deleted, error: null };
 }
 
 // ============================================

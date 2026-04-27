@@ -224,6 +224,49 @@
             color: var(--primary);
             box-shadow: var(--shadow-sm);
         }
+
+        .cleanup-card {
+            background: #FFF7ED;
+            border: 1px solid #FED7AA;
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            margin-bottom: 20px;
+            display: none;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .cleanup-btn {
+            background: #EA580C;
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.open { display: flex; }
+
+        .modal-box {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            width: 90%;
+            max-width: 380px;
+        }
     </style>
     <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png">
     <link rel="apple-touch-icon" href="../favicon.png">
@@ -294,6 +337,34 @@
                 </div>
             </div>
 
+            <!-- Storage Cleanup Card -->
+            <div id="cleanupCard" class="cleanup-card">
+                <i class="ti ti-trash" style="font-size: 1.5rem; color: #EA580C; flex-shrink: 0;"></i>
+                <div style="flex: 1; min-width: 0;">
+                    <div style="font-weight: 600; color: #9A3412; font-size: 0.9rem;">오래된 녹화 정리</div>
+                    <div id="oldRecCountText" style="font-size: 0.8rem; color: #EA580C; margin-top: 2px;"></div>
+                </div>
+                <button class="cleanup-btn" onclick="openCleanupModal()">정리하기</button>
+            </div>
+
+            <!-- Cleanup Modal -->
+            <div id="cleanupModal" class="modal-overlay">
+                <div class="modal-box">
+                    <h3 style="margin: 0 0 12px; font-size: 1.1rem; color: var(--text-dark);">오래된 녹화 정리</h3>
+                    <p id="cleanupModalDesc" style="margin: 0 0 16px; font-size: 0.9rem; color: var(--text-gray); line-height: 1.5;"></p>
+                    <div id="cleanupProgressArea" style="display: none; margin-bottom: 16px;">
+                        <div id="cleanupProgressText" style="font-size: 0.9rem; color: var(--primary);"></div>
+                        <div style="background: var(--bg-light); border-radius: 4px; height: 6px; margin-top: 8px; overflow: hidden;">
+                            <div id="cleanupProgressBar" style="background: var(--primary); height: 100%; width: 0%; transition: width 0.3s;"></div>
+                        </div>
+                    </div>
+                    <div id="cleanupButtons" style="display: flex; gap: 8px;">
+                        <button id="cancelCleanupBtn" onclick="closeCleanupModal()" style="flex: 1; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: white; cursor: pointer; font-size: 0.9rem;">취소</button>
+                        <button id="confirmCleanupBtn" onclick="runCleanup()" style="flex: 1; padding: 12px; background: #EA580C; color: white; border: none; border-radius: var(--radius); cursor: pointer; font-size: 0.9rem; font-weight: 600;">삭제하기</button>
+                    </div>
+                </div>
+            </div>
+
             <!-- Filter Tabs -->
             <div class="filter-tabs">
                 <button class="filter-tab active" data-filter="date" onclick="setFilter('date')">
@@ -326,6 +397,7 @@
         </div>
     </div>
 
+    <script type="module" src="../js/firebase.js"></script>
     <script src="../js/supabase.js"></script>
     <script>
         let allStudents = [];
@@ -355,6 +427,7 @@
             document.getElementById('academyBadge').style.display = 'inline-flex';
 
             await loadDashboardData();
+            loadOldRecordingCount();
         });
 
         async function handleLogout() {
@@ -579,6 +652,63 @@
             sessionStorage.setItem('viewingStudentId', studentId);
             sessionStorage.setItem('viewingStudentName', studentName);
             window.location.href = 'student-recordings.html';
+        }
+
+        let oldRecCount = 0;
+
+        async function loadOldRecordingCount() {
+            oldRecCount = await countOldRecordings(7);
+            const card = document.getElementById('cleanupCard');
+            if (oldRecCount > 0) {
+                document.getElementById('oldRecCountText').textContent = `7일 이상 지난 녹화 ${oldRecCount}개`;
+                card.style.display = 'flex';
+            } else {
+                card.style.display = 'none';
+            }
+        }
+
+        function openCleanupModal() {
+            document.getElementById('cleanupModalDesc').textContent =
+                `7일이 지난 녹화 ${oldRecCount}개를 삭제합니다. 영상 파일과 기록이 모두 삭제되며 복구할 수 없습니다.`;
+            document.getElementById('cleanupProgressArea').style.display = 'none';
+            document.getElementById('cleanupProgressBar').style.width = '0%';
+            document.getElementById('cleanupButtons').style.display = 'flex';
+            document.getElementById('cancelCleanupBtn').disabled = false;
+            document.getElementById('cancelCleanupBtn').textContent = '취소';
+            document.getElementById('confirmCleanupBtn').disabled = false;
+            document.getElementById('cleanupModal').classList.add('open');
+        }
+
+        function closeCleanupModal() {
+            document.getElementById('cleanupModal').classList.remove('open');
+        }
+
+        async function runCleanup() {
+            document.getElementById('cancelCleanupBtn').disabled = true;
+            document.getElementById('confirmCleanupBtn').disabled = true;
+            document.getElementById('cleanupProgressArea').style.display = 'block';
+            document.getElementById('cleanupProgressText').textContent = '삭제 준비 중...';
+
+            const { deleted, error } = await cleanupAllOldRecordingsForTeacher(7, (done, total) => {
+                document.getElementById('cleanupProgressText').textContent = `${done} / ${total} 삭제 중...`;
+                document.getElementById('cleanupProgressBar').style.width = `${Math.round((done / total) * 100)}%`;
+            });
+
+            if (error) {
+                document.getElementById('cleanupProgressText').textContent = `오류 발생: ${error}`;
+                document.getElementById('cancelCleanupBtn').disabled = false;
+                document.getElementById('cancelCleanupBtn').textContent = '닫기';
+            } else {
+                document.getElementById('cleanupProgressText').textContent = `${deleted}개 삭제 완료!`;
+                document.getElementById('cleanupProgressBar').style.width = '100%';
+                document.getElementById('cleanupButtons').style.display = 'none';
+                oldRecCount = 0;
+                document.getElementById('cleanupCard').style.display = 'none';
+                setTimeout(() => {
+                    closeCleanupModal();
+                    loadDashboardData();
+                }, 1500);
+            }
         }
 
         function refreshData() {
