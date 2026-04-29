@@ -615,16 +615,9 @@ function koreanToRoman(korean) {
     return result.charAt(0).toUpperCase() + result.slice(1);
 }
 
-// Upload video - Firebase Storage (primary) / Supabase Storage (fallback)
+// Upload video to Supabase Storage
 async function uploadVideo(file, studentId, studentName = '', unitTitle = '') {
-    // Try Firebase Storage first (5GB free)
-    if (typeof uploadVideoToFirebase === 'function') {
-        console.log('📹 Using Firebase Storage');
-        return await uploadVideoToFirebase(file, studentId, studentName, unitTitle);
-    }
-
-    // Fallback to Supabase Storage
-    console.log('📹 Fallback: Using Supabase Storage');
+    console.log('📹 Using Supabase Storage');
     const client = await getSupabase();
     if (!client) return { data: null, error: 'Storage not initialized' };
 
@@ -716,7 +709,7 @@ async function countOldRecordings(keepDays = 7) {
     return count || 0;
 }
 
-// Teacher-triggered cleanup: deletes storage files (Firebase + Supabase) AND DB records
+// Teacher-triggered cleanup: deletes storage files and DB records
 async function cleanupAllOldRecordingsForTeacher(keepDays = 7, onProgress = null) {
     const client = await getSupabase();
     if (!client) return { deleted: 0, error: 'Supabase not initialized' };
@@ -742,15 +735,9 @@ async function cleanupAllOldRecordingsForTeacher(keepDays = 7, onProgress = null
     for (const rec of oldRecordings) {
         try {
             if (rec.video_url) {
-                if (rec.video_url.includes('firebasestorage.googleapis.com')) {
-                    if (typeof window.deleteVideoFromFirebase === 'function') {
-                        await window.deleteVideoFromFirebase(rec.video_url);
-                    }
-                } else if (rec.video_url.includes('supabase')) {
-                    const match = rec.video_url.match(/\/object\/public\/recordings\/(.+)$/);
-                    if (match) {
-                        await client.storage.from('recordings').remove([decodeURIComponent(match[1])]);
-                    }
+                const match = rec.video_url.match(/\/object\/public\/recordings\/(.+)$/);
+                if (match) {
+                    await client.storage.from('recordings').remove([decodeURIComponent(match[1])]);
                 }
             }
         } catch (e) {
