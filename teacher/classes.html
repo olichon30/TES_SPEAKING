@@ -119,6 +119,108 @@
             cursor: pointer;
         }
 
+        .class-toggle-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .toggle-chevron {
+            transition: transform 0.3s ease;
+            font-size: 1.2rem;
+            color: var(--text-gray);
+        }
+
+        .toggle-chevron.open {
+            transform: rotate(90deg);
+        }
+
+        .class-students-panel {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease;
+        }
+
+        .class-students-panel.open {
+            max-height: 2000px;
+        }
+
+        .student-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin-top: 1px;
+            background: var(--bg-light);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .student-row:first-child {
+            margin-top: 12px;
+        }
+
+        .student-row:hover {
+            background: var(--primary-pale);
+        }
+
+        .student-row .student-avatar-sm {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--primary-pale);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .student-row .student-row-info {
+            flex: 1;
+        }
+
+        .student-row .student-row-name {
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 0.9rem;
+        }
+
+        .student-row .student-row-meta {
+            font-size: 0.75rem;
+            color: var(--text-gray);
+        }
+
+        .student-row .view-arrow {
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+
+        .recording-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .recording-badge.has-recording {
+            background: #DCFCE7;
+            color: #16A34A;
+        }
+
+        .recording-badge.no-recording {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
+
         .modal {
             display: none;
             position: fixed;
@@ -286,6 +388,7 @@
         let allStudents = [];
         let allClasses = [];
         let editingClassId = null;
+        let studentRecordings = {};
 
         document.addEventListener('DOMContentLoaded', () => {
             loadData();
@@ -298,13 +401,33 @@
 
         async function loadData() {
             await Promise.all([loadStudents(), loadClasses()]);
+            // Load recordings after students are loaded
+            await loadAllRecordings();
+            renderClasses();
+        }
+
+        async function loadAllRecordings() {
+            try {
+                const client = await getSupabase();
+                if (!client) return;
+                for (const student of allStudents) {
+                    const { data: files } = await client
+                        .storage
+                        .from('recordings')
+                        .list(student.id, { limit: 100 });
+                    const recs = (files || []).filter(f => f.name.endsWith('.webm'));
+                    studentRecordings[student.id] = recs;
+                }
+            } catch (e) {
+                console.error('Load recordings error:', e);
+            }
         }
 
         async function loadStudents() {
             try {
                 const { data: students, error } = await getStudents();
                 if (error) console.error('Load students error:', error);
-                allStudents = students || [];
+                allStudents = (students || []).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
                 renderStudentCheckboxes();
             } catch (err) {
                 console.error('Load error:', err);
@@ -372,14 +495,14 @@
 
             container.innerHTML = allClasses.map(c => {
                 const studentIds = c.student_ids || [];
-                const studentNames = studentIds.map(id => {
-                    const student = allStudents.find(s => s.id === id);
-                    return student ? student.name : '';
+                const classStudents = studentIds.map(id => {
+                    return allStudents.find(s => s.id === id);
                 }).filter(Boolean);
 
                 return `
                     <div class="class-card">
-                        <div class="class-header">
+                        <div class="class-toggle-header" onclick="toggleClass('${c.id}')">
+                            <i class="ti ti-chevron-right toggle-chevron" id="chevron-${c.id}"></i>
                             <div class="class-icon">
                                 <i class="ti ti-school"></i>
                             </div>
@@ -387,7 +510,7 @@
                                 <div class="class-name">${c.name}</div>
                                 <div class="class-meta">${studentIds.length}명의 학생</div>
                             </div>
-                            <div class="class-actions">
+                            <div class="class-actions" onclick="event.stopPropagation();">
                                 <button class="action-btn" onclick="editClass('${c.id}')" title="편집">
                                     <i class="ti ti-edit"></i>
                                 </button>
@@ -396,12 +519,30 @@
                                 </button>
                             </div>
                         </div>
-                        <div class="student-tags">
-                            ${studentNames.slice(0, 5).map(name => `<span class="student-tag">${name}</span>`).join('')}
-                            ${studentNames.length > 5 ? `<span class="student-tag">+${studentNames.length - 5}</span>` : ''}
-                            <span class="student-tag add" onclick="editClass('${c.id}')">
-                                <i class="ti ti-plus"></i> 추가
-                            </span>
+                        <div class="class-students-panel" id="panel-${c.id}">
+                            ${classStudents.length === 0 ? 
+                                '<div style="padding: 16px; text-align: center; color: var(--text-gray); font-size: 0.85rem;"><i class="ti ti-users-minus"></i> 배정된 학생이 없습니다</div>' :
+                                classStudents.map(s => {
+                                    const recs = studentRecordings[s.id] || [];
+                                    const hasRecording = recs.length > 0;
+                                    return `
+                                    <div class="student-row" onclick="viewStudent('${s.id}', '${s.name}')">
+                                        <div class="student-avatar-sm">${s.name.charAt(0)}</div>
+                                        <div class="student-row-info">
+                                            <div class="student-row-name">${s.name}</div>
+                                            <div class="student-row-meta">
+                                                ${s.grade || ''}
+                                                <span class="recording-badge ${hasRecording ? 'has-recording' : 'no-recording'}" style="margin-left: 4px;">
+                                                    <i class="ti ti-${hasRecording ? 'video' : 'video-off'}"></i>
+                                                    녹화 ${recs.length}개
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <i class="ti ti-chevron-right view-arrow"></i>
+                                    </div>
+                                `;
+                                }).join('')
+                            }
                         </div>
                     </div>
                 `;
@@ -411,6 +552,21 @@
         function showAddModal() {
             document.getElementById('addModal').classList.add('show');
             renderStudentCheckboxes();
+        }
+
+        function toggleClass(classId) {
+            const panel = document.getElementById(`panel-${classId}`);
+            const chevron = document.getElementById(`chevron-${classId}`);
+            if (panel && chevron) {
+                panel.classList.toggle('open');
+                chevron.classList.toggle('open');
+            }
+        }
+
+        function viewStudent(studentId, studentName) {
+            sessionStorage.setItem('viewingStudentId', studentId);
+            sessionStorage.setItem('viewingStudentName', studentName);
+            window.location.href = 'student-recordings.html';
         }
 
         function hideAddModal() {

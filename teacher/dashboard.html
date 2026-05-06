@@ -367,22 +367,22 @@
 
             <!-- Filter Tabs -->
             <div class="filter-tabs">
-                <button class="filter-tab active" data-filter="date" onclick="setFilter('date')">
+                <button class="filter-tab" data-filter="date" onclick="setFilter('date')">
                     <i class="ti ti-calendar-event"></i> 날짜별 보기
                 </button>
-                <button class="filter-tab" data-filter="all" onclick="setFilter('all')">
+                <button class="filter-tab active" data-filter="all" onclick="setFilter('all')">
                     <i class="ti ti-users"></i> 전체 학생 보기
                 </button>
             </div>
             
             <!-- Date Picker (visible in date view) -->
-            <div id="datePickerContainer" style="margin-bottom: 16px;">
+            <div id="datePickerContainer" style="margin-bottom: 16px; display: none;">
                 <input type="date" id="datePicker" class="form-input" onchange="renderStudents()" 
                     style="padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); width: 100%; font-family: inherit; color: var(--text-dark); background-color: var(--bg-white);">
             </div>
 
             <!-- Search (visible in all view) -->
-            <div class="search-box" id="searchBoxContainer" style="position: relative; display: none;">
+            <div class="search-box" id="searchBoxContainer" style="position: relative; display: block;">
                 <i class="ti ti-search" style="position: absolute; left: 16px; top: 16px; color: var(--text-light); font-size: 1.2rem;"></i>
                 <input type="text" id="searchInput" placeholder="학생 이름 검색..." oninput="filterStudents()" style="padding-left: 44px; width: 100%;">
             </div>
@@ -401,7 +401,7 @@
     <script>
         let allStudents = [];
         let studentRecordings = {};
-        let currentFilter = 'date';
+        let currentFilter = 'all';
 
         document.addEventListener('DOMContentLoaded', async () => {
             // Auth guard: check teacher session

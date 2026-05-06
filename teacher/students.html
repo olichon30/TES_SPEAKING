@@ -186,6 +186,51 @@
             font-size: 0.8rem;
             color: var(--text-gray);
         }
+
+        .search-box {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px 16px 12px 44px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            font-size: 0.95rem;
+        }
+
+        .search-box .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            font-size: 1.2rem;
+            pointer-events: none;
+        }
+
+        .recording-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .recording-badge.has-recording {
+            background: #DCFCE7;
+            color: #16A34A;
+        }
+
+        .recording-badge.no-recording {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
     </style>
     <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png">
     <link rel="apple-touch-icon" href="../favicon.png">
@@ -212,6 +257,12 @@
                     <div class="number" id="activeStudents">0</div>
                     <div class="label">녹화 완료</div>
                 </div>
+            </div>
+
+            <!-- Search Box -->
+            <div class="search-box">
+                <i class="ti ti-search search-icon"></i>
+                <input type="text" id="searchInput" placeholder="학생 이름 검색..." oninput="filterStudents()">
             </div>
 
             <!-- Add Student Button -->
@@ -288,6 +339,7 @@
     <script src="../js/supabase.js"></script>
     <script>
         let allStudents = [];
+        let studentRecordings = {};
 
         document.addEventListener('DOMContentLoaded', () => {
             loadStudents();
@@ -306,12 +358,25 @@
                     console.error('Load error:', error);
                 }
 
-                allStudents = students || [];
+                allStudents = (students || []).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
 
                 document.getElementById('totalStudents').textContent = allStudents.length;
 
-                // Count students with recordings (placeholder)
-                document.getElementById('activeStudents').textContent = '0';
+                // Count students with recordings from storage
+                const client = await getSupabase();
+                let withRecordings = 0;
+                if (client) {
+                    for (const student of allStudents) {
+                        const { data: files } = await client
+                            .storage
+                            .from('recordings')
+                            .list(student.id, { limit: 100 });
+                        const recs = (files || []).filter(f => f.name.endsWith('.webm'));
+                        studentRecordings[student.id] = recs;
+                        if (recs.length > 0) withRecordings++;
+                    }
+                }
+                document.getElementById('activeStudents').textContent = withRecordings;
 
                 renderStudents();
             } catch (err) {
@@ -319,10 +384,20 @@
             }
         }
 
+        function filterStudents() {
+            renderStudents();
+        }
+
         function renderStudents() {
             const list = document.getElementById('studentList');
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
 
-            if (allStudents.length === 0) {
+            let filtered = allStudents;
+            if (searchTerm) {
+                filtered = allStudents.filter(s => s.name.toLowerCase().includes(searchTerm));
+            }
+
+            if (filtered.length === 0 && allStudents.length === 0) {
                 list.innerHTML = `
                     <div style="text-align: center; padding: 40px; color: var(--text-gray);">
                         <i class="ti ti-users" style="font-size: 3rem; color: var(--text-light);"></i>
@@ -332,12 +407,30 @@
                 return;
             }
 
-            list.innerHTML = allStudents.map(s => `
+            if (filtered.length === 0) {
+                list.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-gray);">
+                        <p>검색 결과가 없습니다</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = filtered.map(s => {
+                const recs = studentRecordings[s.id] || [];
+                const hasRecording = recs.length > 0;
+                return `
                 <div class="student-card">
                     <div class="student-avatar">${s.name.charAt(0)}</div>
                     <div class="student-info">
                         <div class="student-name">${s.name}</div>
-                        <div class="student-meta">${s.grade || '학년 미지정'}</div>
+                        <div class="student-meta">
+                            ${s.grade || '학년 미지정'}
+                            <span class="recording-badge ${hasRecording ? 'has-recording' : 'no-recording'}" style="margin-left: 6px;">
+                                <i class="ti ti-${hasRecording ? 'video' : 'video-off'}"></i>
+                                녹화 ${recs.length}개
+                            </span>
+                        </div>
                     </div>
                     <div class="student-actions">
                         <button class="action-btn" onclick="viewStudent('${s.id}')" title="녹화 보기">
@@ -348,7 +441,8 @@
                         </button>
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
         }
 
         function showAddModal() {
