@@ -65,6 +65,7 @@
     <script src="../js/supabase.js"></script>
     <script>
         let recordings = [];
+        const scriptCache = {};
 
         document.addEventListener('DOMContentLoaded', async () => {
             await loadRecordings();
@@ -128,12 +129,26 @@
 
             const student = JSON.parse(sessionStorage.getItem('currentStudent') || '{}');
             const isTeacher = student.role === 'teacher' || student.is_teacher === true;
+            const client = await getSupabase();
 
             let html = '';
-            for (const rec of recordings) {
+            for (let i = 0; i < recordings.length; i++) {
+                const rec = recordings[i];
                 const url = await getPublicUrl(rec.path);
                 const date = new Date(rec.createdAt || Date.now());
                 const dateStr = date.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+                // Load companion script JSON
+                if (client) {
+                    try {
+                        const jsonPath = rec.path.replace('.webm', '.json');
+                        const { data: jsonBlob, error: jsonErr } = await client.storage
+                            .from('recordings').download(jsonPath);
+                        if (!jsonErr && jsonBlob) {
+                            scriptCache[rec.path] = JSON.parse(await jsonBlob.text());
+                        }
+                    } catch (e) { /* no script file */ }
+                }
 
                 html += `
                     <div class="recording-card" data-path="${rec.path}">
@@ -144,7 +159,7 @@
                             <div class="recording-date">${dateStr}</div>
                             <div class="recording-meta">${rec.name}</div>
                             <div class="recording-actions">
-                                <button class="action-btn share" onclick="shareRecording('${url}')">
+                                <button class="action-btn share" onclick="shareRecording(${i})">
                                     <i class="ti ti-share"></i> 공유
                                 </button>
                                 <button class="action-btn download" onclick="downloadRecording('${url}', '${rec.name}')">
@@ -173,7 +188,10 @@
             `;
         }
 
-        async function shareRecording(url) {
+        async function shareRecording(index) {
+            const rec = recordings[index];
+            const url = await getPublicUrl(rec.path);
+
             try {
                 const client = await getSupabase();
                 const student = JSON.parse(sessionStorage.getItem('currentStudent'));
@@ -184,11 +202,32 @@
                 for (let i = 0; i < 7; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
 
                 if (client) {
+                    // Get script from cache (loaded during render)
+                    let scriptEn = '', scriptKr = '';
+                    const meta = scriptCache[rec.path];
+                    if (meta && meta.sentences && meta.sentences.length > 0) {
+                        scriptEn = meta.sentences.map(s => s.en || '').join('\n');
+                        scriptKr = meta.sentences.map(s => s.kr || '').join('\n');
+                    }
+
+                    // Fallback: try sessionStorage
+                    if (!scriptEn) {
+                        try {
+                            const sentences = JSON.parse(sessionStorage.getItem('currentSentences') || '[]');
+                            if (sentences.length > 0) {
+                                scriptEn = sentences.map(s => s.en || '').join('\n');
+                                scriptKr = sentences.map(s => s.kr || '').join('\n');
+                            }
+                        } catch (e) {}
+                    }
+
                     const { error } = await client.from('shared_links').insert([{
                         code: code,
                         video_url: url,
                         student_name: student?.name || '학생',
-                        recorded_at: new Date().toISOString()
+                        recorded_at: new Date().toISOString(),
+                        script_en: scriptEn || null,
+                        script_kr: scriptKr || null
                     }]);
 
                     if (!error) {
