@@ -295,37 +295,32 @@
                     return;
                 }
 
-                // Save script metadata alongside recording
+                // Save script metadata to DB (shared_links) so teacher can always see it
                 try {
                     const sentences = JSON.parse(sessionStorage.getItem('currentSentences') || '[]');
-                    const textbook = JSON.parse(sessionStorage.getItem('currentTextbook') || '{}');
-                    const unitData = JSON.parse(sessionStorage.getItem('currentUnit') || '{}');
 
                     if (sentences.length > 0 && videoUrl) {
                         const client = await getSupabase();
-                        // Extract the filename from videoUrl to create matching JSON name
-                        const urlParts = videoUrl.split('/');
-                        const videoFileName = urlParts[urlParts.length - 1];
-                        const jsonFileName = videoFileName.replace('.webm', '.json');
-                        const jsonPath = `${studentId}/${jsonFileName}`;
+                        const scriptEn = sentences.map(s => s.en || '').join('\n');
+                        const scriptKr = sentences.map(s => s.kr || '').join('\n');
 
-                        const metadata = {
-                            textbook: textbook.name || '',
-                            unit: unitData.name || unitTitle,
-                            sentences: sentences,
-                            recordedAt: new Date().toISOString()
-                        };
+                        // Generate short code for auto-saved link
+                        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+                        let code = '';
+                        for (let i = 0; i < 7; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
 
-                        await client.storage
-                            .from('recordings')
-                            .upload(jsonPath, new Blob([JSON.stringify(metadata)], { type: 'application/json' }), {
-                                contentType: 'application/json',
-                                upsert: true
-                            });
-                        console.log('📝 Script metadata saved:', jsonPath);
+                        await client.from('shared_links').insert([{
+                            code: code,
+                            video_url: videoUrl,
+                            student_name: studentName,
+                            recorded_at: new Date().toISOString(),
+                            script_en: scriptEn || null,
+                            script_kr: scriptKr || null
+                        }]);
+                        console.log('📝 Script saved to DB for teacher view');
                     }
                 } catch (metaErr) {
-                    console.warn('Script metadata save failed (non-critical):', metaErr);
+                    console.warn('Script DB save failed (non-critical):', metaErr);
                 }
 
                 if (videoUrl) {

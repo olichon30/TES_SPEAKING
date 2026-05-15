@@ -330,7 +330,31 @@
                                 ).join('');
                         }
                     }
-                } catch (e) { /* no script file - that's OK */ }
+                } catch (e) { /* no script file */ }
+
+                // Fallback: look up script from shared_links table by video_url
+                if (!scriptCache[rec.name]) {
+                    try {
+                        const { data: existing } = await client
+                            .from('shared_links')
+                            .select('script_en, script_kr')
+                            .eq('video_url', url)
+                            .not('script_en', 'is', null)
+                            .limit(1)
+                            .maybeSingle();
+
+                        if (existing && existing.script_en) {
+                            const enLines = existing.script_en.split('\n').filter(l => l.trim());
+                            const krLines = (existing.script_kr || '').split('\n').filter(l => l.trim());
+                            const sentences = enLines.map((en, i) => ({ en, kr: krLines[i] || '' }));
+                            scriptCache[rec.name] = { sentences };
+                            scriptHtml = sentences.map(s =>
+                                `<p style="font-size:0.95rem; margin-bottom:4px;">${s.en}</p>` +
+                                (s.kr ? `<p style="font-size:0.85rem; color:var(--text-gray); margin-bottom:10px;">${s.kr}</p>` : '')
+                            ).join('');
+                        }
+                    } catch (e) { /* fallback failed */ }
+                }
 
                 html += `
                     <div class="recording-item">
@@ -437,6 +461,24 @@
                 if (meta && meta.sentences && meta.sentences.length > 0) {
                     scriptEn = meta.sentences.map(s => s.en || '').join('\n');
                     scriptKr = meta.sentences.map(s => s.kr || '').join('\n');
+                }
+
+                // Fallback: look up from shared_links by video_url
+                if (!scriptEn) {
+                    try {
+                        const { data: existing } = await client
+                            .from('shared_links')
+                            .select('script_en, script_kr')
+                            .eq('video_url', publicUrl)
+                            .not('script_en', 'is', null)
+                            .limit(1)
+                            .maybeSingle();
+
+                        if (existing && existing.script_en) {
+                            scriptEn = existing.script_en;
+                            scriptKr = existing.script_kr || '';
+                        }
+                    } catch (e) { /* fallback failed */ }
                 }
 
                 // Generate 7-char short code
