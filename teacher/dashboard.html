@@ -654,21 +654,49 @@
         }
 
         let oldRecCount = 0;
+        let oldFilePaths = [];
 
         async function loadOldRecordingCount() {
-            oldRecCount = await countOldRecordings(7);
-            const card = document.getElementById('cleanupCard');
-            if (oldRecCount > 0) {
-                document.getElementById('oldRecCountText').textContent = `7일 이상 지난 녹화 ${oldRecCount}개`;
-                card.style.display = 'flex';
-            } else {
-                card.style.display = 'none';
+            try {
+                const client = await getSupabase();
+                if (!client) return;
+
+                const cutoff = new Date();
+                cutoff.setDate(cutoff.getDate() - 7);
+
+                oldFilePaths = [];
+
+                // Scan all student folders in storage
+                for (const student of allStudents) {
+                    const { data: files } = await client.storage
+                        .from('recordings')
+                        .list(student.id, { limit: 200 });
+
+                    if (files) {
+                        for (const f of files) {
+                            if (f.created_at && new Date(f.created_at) < cutoff) {
+                                oldFilePaths.push(`${student.id}/${f.name}`);
+                            }
+                        }
+                    }
+                }
+
+                oldRecCount = oldFilePaths.length;
+                const card = document.getElementById('cleanupCard');
+                if (oldRecCount > 0) {
+                    document.getElementById('oldRecCountText').textContent = `7일 이상 지난 파일 ${oldRecCount}개`;
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            } catch (e) {
+                console.warn('Cleanup count failed:', e);
             }
         }
 
         function openCleanupModal() {
             document.getElementById('cleanupModalDesc').textContent =
-                `7일이 지난 녹화 ${oldRecCount}개를 삭제합니다. 영상 파일과 기록이 모두 삭제되며 복구할 수 없습니다.`;
+                `7일이 지난 녹화 파일 ${oldRecCount}개를 삭제합니다. 삭제된 파일은 복구할 수 없습니다.`;
             document.getElementById('cleanupProgressArea').style.display = 'none';
             document.getElementById('cleanupProgressBar').style.width = '0%';
             document.getElementById('cleanupButtons').style.display = 'flex';
@@ -688,25 +716,34 @@
             document.getElementById('cleanupProgressArea').style.display = 'block';
             document.getElementById('cleanupProgressText').textContent = '삭제 준비 중...';
 
-            const { deleted, error } = await cleanupAllOldRecordingsForTeacher(7, (done, total) => {
-                document.getElementById('cleanupProgressText').textContent = `${done} / ${total} 삭제 중...`;
-                document.getElementById('cleanupProgressBar').style.width = `${Math.round((done / total) * 100)}%`;
-            });
+            try {
+                const client = await getSupabase();
+                const total = oldFilePaths.length;
+                let deleted = 0;
 
-            if (error) {
-                document.getElementById('cleanupProgressText').textContent = `오류 발생: ${error}`;
-                document.getElementById('cancelCleanupBtn').disabled = false;
-                document.getElementById('cancelCleanupBtn').textContent = '닫기';
-            } else {
+                // Delete in batches of 10
+                for (let i = 0; i < total; i += 10) {
+                    const batch = oldFilePaths.slice(i, i + 10);
+                    const { error } = await client.storage.from('recordings').remove(batch);
+                    if (!error) deleted += batch.length;
+                    document.getElementById('cleanupProgressText').textContent = `${Math.min(i + 10, total)} / ${total} 삭제 중...`;
+                    document.getElementById('cleanupProgressBar').style.width = `${Math.round(Math.min(i + 10, total) / total * 100)}%`;
+                }
+
                 document.getElementById('cleanupProgressText').textContent = `${deleted}개 삭제 완료!`;
                 document.getElementById('cleanupProgressBar').style.width = '100%';
                 document.getElementById('cleanupButtons').style.display = 'none';
                 oldRecCount = 0;
+                oldFilePaths = [];
                 document.getElementById('cleanupCard').style.display = 'none';
                 setTimeout(() => {
                     closeCleanupModal();
                     loadDashboardData();
                 }, 1500);
+            } catch (e) {
+                document.getElementById('cleanupProgressText').textContent = `오류 발생: ${e.message}`;
+                document.getElementById('cancelCleanupBtn').disabled = false;
+                document.getElementById('cancelCleanupBtn').textContent = '닫기';
             }
         }
 
