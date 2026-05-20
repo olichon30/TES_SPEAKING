@@ -110,27 +110,29 @@
       display: flex; align-items: center; gap: 4px;
     }
 
-    .nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav { display: flex; flex-direction: column; gap: 6px; flex: 1; }
     .nav-item {
       display: flex; align-items: center; gap: 12px;
-      padding: 11px 12px;
-      border-radius: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
       background: transparent;
       color: rgba(255,255,255,0.65);
       font-weight: 500; font-size: 13.5px;
       border: none;
-      border-left: 3px solid transparent;
-      padding-left: 9px;
       text-align: left;
       cursor: pointer;
       font-family: inherit;
       text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .nav-item:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.05);
     }
     .nav-item.active {
-      background: rgba(119,205,208,0.18);
-      color: #fff;
+      background: rgba(119, 205, 208, 0.16); /* Delicate light turquoise background */
+      color: var(--primary-light); /* Clean glowing light turquoise text */
       font-weight: 700;
-      border-left-color: var(--primary);
     }
     .nav-item .ti { font-size: 19px; flex-shrink: 0; }
     .nav-item .label { flex: 1; }
@@ -221,17 +223,21 @@
     .bento {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
+      gap: 18px;
     }
-    /* Explicit grid areas for pixel-perfect mockup match */
+    
+    /* PC Desktop (≥ 1200px) Bento Grid Placements (Absolute Indexing to prevent rendering bugs) */
     .bento > .hero          { grid-column: 1 / 3; grid-row: 1 / 3; }
     .bento > .chart-card    { grid-column: 3 / 5; grid-row: 1 / 2; }
     .bento > .kpi-total     { grid-column: 3 / 5; grid-row: 2 / 3; }
-    .bento > .kpi-tests     { grid-column: 1 / 2; grid-row: 3 / 4; }
-    .bento > .kpi-classes   { grid-column: 2 / 3; grid-row: 3 / 4; }
-    .bento > .kpi-today     { grid-column: 3 / 4; grid-row: 3 / 4; }
+    
+    .bento > .kpi-tests     { grid-column: 1 / 3; grid-row: 3 / 4; }
+    .bento > .kpi-classes   { grid-column: 3 / 4; grid-row: 3 / 4; }
+    .bento > .kpi-today     { grid-column: 4 / 5; grid-row: 3 / 4; }
+    
     .bento > .activity-card { grid-column: 1 / 3; grid-row: 4 / 5; }
     .bento > .students-card { grid-column: 3 / 5; grid-row: 4 / 5; }
+    
     .bento > .cleanup-card  { grid-column: 1 / 5; grid-row: 5 / 6; }
     .bento > .quick-card    { grid-column: 1 / 3; grid-row: 6 / 7; }
 
@@ -293,19 +299,22 @@
       font-size: 12px; opacity: 0.7; font-weight: 600;
     }
 
-    /* KPI tiles */
+    /* KPI tiles (Refined to match Sunbeam design reference mockup) */
     .kpi {
       background: #fff;
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-soft);
       box-shadow: var(--shadow-sm);
-      padding: 18px;
-      display: flex; flex-direction: column; gap: 10px;
-      border-left: 4px solid var(--primary);
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.25s ease;
     }
-    .kpi.kpi-purple { border-left-color: var(--teacher); }
-    .kpi.kpi-warm   { border-left-color: var(--accent-orange); }
-    .kpi.kpi-yellow { border-left-color: var(--accent-yellow); }
-    .kpi.kpi-green  { border-left-color: var(--correct); }
+    .kpi:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
 
     .tile {
       display: inline-flex; align-items: center; justify-content: center;
@@ -340,12 +349,17 @@
       font-size: 12px; font-weight: 600; color: var(--text-muted);
     }
 
-    /* Card primitive */
+    /* Card primitive (Refined to match Sunbeam design reference mockup) */
     .card {
       background: #fff;
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-soft);
       box-shadow: var(--shadow-sm);
-      padding: 22px;
+      padding: 24px;
+      transition: all 0.25s ease;
+    }
+    .card:hover {
+      box-shadow: var(--shadow-md);
     }
     .card h3 {
       font-size: 16px; font-weight: 800; color: var(--text-dark);
@@ -455,6 +469,35 @@
       font-family: inherit;
     }
 
+    /* Weekly chart (Refined to match Sunbeam design reference mockup) */
+    .bars {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; height: 60px;
+    }
+    .bars .bar {
+      flex: 1;
+      background: rgba(119, 205, 208, 0.35); /* Soft pastel turquoise */
+      border-radius: 999px; /* Round pill style */
+      transition: all 0.3s ease;
+      min-height: 8px;
+    }
+    .bars .bar:hover {
+      background: var(--primary-mid);
+    }
+    .bars .bar.active {
+      background: var(--primary); /* Deep vibrant turquoise for active today */
+      box-shadow: 0 2px 6px rgba(119, 205, 208, 0.4);
+    }
+    .bar-labels {
+      display: flex; justify-content: space-between; gap: 4px; margin-top: 8px;
+    }
+    .bar-labels span {
+      flex: 1; text-align: center;
+      font-size: 11px; font-weight: 600; color: var(--text-muted-soft);
+    }
+    .bar-labels span.active {
+      color: var(--primary-dark); font-weight: 800;
+    }
+
     /* Quick menu */
     .quick-grid {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
@@ -475,25 +518,7 @@
     .col-span-2 { grid-column: span 2; }
     .col-span-4 { grid-column: span 4; }
 
-    /* Weekly chart */
-    .bars {
-      display: flex; align-items: flex-end; gap: 6px; height: 48px;
-    }
-    .bars .bar {
-      flex: 1; background: var(--primary-light);
-      border-radius: 4px 4px 0 0;
-    }
-    .bars .bar.active { background: var(--primary); }
-    .bars + .bar-labels {
-      display: flex; gap: 4px; margin-top: 4px;
-    }
-    .bar-labels span {
-      flex: 1; text-align: center;
-      font-size: 10px; color: var(--text-muted-soft); font-weight: 500;
-    }
-    .bar-labels span.active {
-      color: var(--primary-dark); font-weight: 700;
-    }
+
 
     /* ───────── Mobile header (hidden on PC/Tablet) ───────── */
     .mobile-header { display: none; }
@@ -511,10 +536,7 @@
       .nav-item {
         justify-content: center;
         padding: 12px 0;
-        border-left: none;
-        padding-left: 0;
       }
-      .nav-item.active { border-left: none; }
       .sidebar-user { justify-content: center; }
 
       .search { min-width: 220px; }
