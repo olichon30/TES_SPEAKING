@@ -39,10 +39,33 @@
     --text-light: #9BBBBF;
     --text-white: #FFFFFF;
 
-    /* ── Status ── */
-    --success: #22C55E;
-    --warning: #F59E0B;
-    --error:   #EF4444;
+    /* ── Semantic Status (Sunbeam) ── */
+    --correct:        #2FA07E;
+    --correct-dark:   #1A7959;
+    --correct-pale:   #E6F5EF;
+    --wrong:          #E35D4F;
+    --wrong-dark:     #B8412F;
+    --wrong-pale:     #FCECEA;
+    --success:        #22C55E;
+    --warning:        #F59E0B;
+    --error:          #EF4444;
+
+    /* ── Teacher Accent ── */
+    --teacher:        #7C3AED;
+    --teacher-dark:   #6D28D9;
+    --teacher-light:  #A78BFA;
+    --teacher-pale:   #EDE9FE;
+
+    /* ── Border ── */
+    --border:         #E2E6E8;
+    --border-soft:    #EEF1F2;
+
+    /* ── Surface ── */
+    --surface-alt:    #F5F6F6;
+
+    /* ── Text (extended) ── */
+    --text-muted:     #6B7A7E;
+    --text-muted-soft: #A8B3B6;
 
     /* ── Shadows (teal-tinted) ── */
     --shadow-xs: 0 1px 4px rgba(27, 122, 132, 0.06);
@@ -1305,3 +1328,657 @@ img {
         padding: var(--sp-8) var(--sp-10);
     }
 }
+
+/* ============================================
+   Teacher Pages — Common Components
+   ============================================ */
+
+/* ── Fullscreen Auth Layout (Login, Setup, Callback) ── */
+.t-auth-body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-light);
+    overflow: hidden;
+    position: relative;
+}
+
+.t-auth-bg-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.25;
+    animation: t-float 10s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.t-auth-bg-orb:nth-child(1) {
+    width: 260px; height: 260px;
+    background: radial-gradient(circle, var(--teacher) 0%, transparent 70%);
+    top: -60px; right: -40px;
+    animation-duration: 11s;
+}
+
+.t-auth-bg-orb:nth-child(2) {
+    width: 220px; height: 220px;
+    background: radial-gradient(circle, var(--primary-mid) 0%, transparent 70%);
+    bottom: -50px; left: -30px;
+    animation-duration: 13s; animation-delay: -4s;
+}
+
+.t-auth-bg-orb:nth-child(3) {
+    width: 160px; height: 160px;
+    background: radial-gradient(circle, var(--primary-light) 0%, transparent 70%);
+    top: 40%; left: 15%;
+    animation-duration: 9s; animation-delay: -2s;
+}
+
+@keyframes t-float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50%      { transform: translateY(-24px) scale(1.04); }
+}
+
+.t-auth-card {
+    position: relative;
+    z-index: 1;
+    width: 92%;
+    max-width: 440px;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: var(--radius-xl);
+    padding: var(--sp-12) var(--sp-8) var(--sp-10);
+    box-shadow: var(--shadow-md);
+    text-align: center;
+    animation: t-slide-up 0.5s var(--ease);
+}
+
+@keyframes t-slide-up {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Teacher Page Header (gradient banner) ── */
+.t-page-header {
+    background: linear-gradient(135deg, var(--primary-mid) 0%, var(--primary-dark) 100%);
+    color: var(--text-white);
+    padding: var(--sp-5) var(--sp-5) var(--sp-12);
+    position: relative;
+}
+
+.t-header-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--sp-6);
+}
+
+.t-header-back {
+    background: rgba(255, 255, 255, 0.16);
+    border: none;
+    color: white;
+    width: 40px; height: 40px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: var(--text-lg);
+    text-decoration: none;
+    transition: background var(--transition);
+}
+
+.t-header-back:hover { background: rgba(255, 255, 255, 0.24); }
+
+.t-header-title {
+    font-size: var(--text-lg);
+    font-weight: 700;
+}
+
+/* ── Content Area (overlaps header) ── */
+.t-content {
+    padding: 0 var(--sp-4) var(--sp-10);
+    margin-top: calc(var(--sp-10) * -1);
+    position: relative;
+    z-index: 1;
+}
+
+/* ── Settings Card ── */
+.t-settings-card {
+    background: var(--bg-white);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: var(--sp-4);
+    overflow: hidden;
+}
+
+.t-settings-title {
+    padding: var(--sp-4) var(--sp-5) 0;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--text-muted-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.t-setting-item {
+    display: flex;
+    align-items: center;
+    padding: var(--sp-4) var(--sp-5);
+    cursor: pointer;
+    transition: background var(--transition);
+    gap: var(--sp-3);
+    border-bottom: 1px solid var(--border-soft);
+    text-decoration: none;
+    color: inherit;
+}
+
+.t-setting-item:last-child { border-bottom: none; }
+.t-setting-item:hover { background: var(--surface-alt); }
+
+.t-setting-icon {
+    width: 40px; height: 40px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--text-lg);
+    flex-shrink: 0;
+}
+
+.t-setting-icon.primary  { background: rgba(119, 205, 208, 0.1); color: var(--primary-dark); }
+.t-setting-icon.teacher  { background: var(--teacher-pale); color: var(--teacher); }
+.t-setting-icon.orange   { background: var(--accent-orange-pale); color: var(--accent-orange); }
+.t-setting-icon.correct  { background: var(--correct-pale); color: var(--correct); }
+.t-setting-icon.wrong    { background: var(--wrong-pale); color: var(--wrong); }
+.t-setting-icon.muted    { background: var(--surface-alt); color: var(--text-muted); }
+
+.t-setting-label {
+    font-weight: 600;
+    font-size: var(--text-sm);
+    color: var(--text-dark);
+}
+
+.t-setting-desc {
+    font-size: var(--text-xs);
+    color: var(--text-muted-soft);
+    margin-top: 2px;
+}
+
+.t-setting-arrow {
+    color: var(--text-muted-soft);
+    font-size: var(--text-lg);
+    margin-left: auto;
+}
+
+/* ── Teacher Stat Card (dashboard) ── */
+.t-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--sp-3);
+    margin-bottom: var(--sp-4);
+}
+
+.t-stat-card {
+    background: var(--bg-white);
+    border-radius: var(--radius-lg);
+    padding: var(--sp-4);
+    box-shadow: var(--shadow-xs);
+    text-align: center;
+}
+
+.t-stat-value {
+    font-size: var(--text-2xl);
+    font-weight: 800;
+    color: var(--primary-dark);
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+
+.t-stat-label {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    margin-top: var(--sp-1);
+    font-weight: 500;
+}
+
+/* ── Student Card ── */
+.t-student-card {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    padding: var(--sp-4);
+    background: var(--bg-white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+    margin-bottom: var(--sp-2);
+    cursor: pointer;
+    transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+
+.t-student-card:active {
+    transform: scale(0.98);
+    box-shadow: var(--shadow-sm);
+}
+
+.t-student-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--primary-pale);
+    color: var(--primary-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: var(--text-base);
+    flex-shrink: 0;
+}
+
+.t-student-name {
+    font-weight: 600;
+    font-size: var(--text-base);
+    color: var(--text-dark);
+}
+
+.t-student-meta {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+/* ── Filter Tabs ── */
+.t-filter-tabs {
+    display: flex;
+    background: var(--bg-gray);
+    border-radius: var(--radius-md);
+    padding: var(--sp-1);
+    margin-bottom: var(--sp-4);
+    gap: var(--sp-1);
+}
+
+.t-filter-tab {
+    flex: 1;
+    padding: var(--sp-2) var(--sp-3);
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s var(--ease);
+    white-space: nowrap;
+}
+
+.t-filter-tab.active {
+    background: var(--bg-white);
+    color: var(--text-dark);
+    box-shadow: var(--shadow-xs);
+    font-weight: 600;
+}
+
+/* ── Search Box ── */
+.t-search-box {
+    position: relative;
+    margin-bottom: var(--sp-4);
+}
+
+.t-search-icon {
+    position: absolute;
+    left: var(--sp-4);
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: var(--text-lg);
+    color: var(--text-muted-soft);
+    pointer-events: none;
+}
+
+.t-search-input {
+    width: 100%;
+    padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-12);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: var(--text-base);
+    font-family: inherit;
+    background: var(--bg-white);
+    color: var(--text-dark);
+    transition: border-color var(--transition), box-shadow var(--transition);
+    outline: none;
+}
+
+.t-search-input::placeholder { color: var(--text-muted-soft); }
+
+.t-search-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-pale);
+}
+
+/* ── Badge ── */
+.t-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    padding: 2px var(--sp-2);
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.t-badge.primary  { background: var(--primary-pale); color: var(--primary-dark); }
+.t-badge.correct   { background: var(--correct-pale); color: var(--correct-dark); }
+.t-badge.wrong     { background: var(--wrong-pale); color: var(--wrong-dark); }
+.t-badge.teacher   { background: var(--teacher-pale); color: var(--teacher); }
+.t-badge.orange    { background: var(--accent-orange-pale); color: var(--accent-orange); }
+.t-badge.muted     { background: var(--surface-alt); color: var(--text-muted); }
+
+/* ── Teacher Modal ── */
+.t-modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.t-modal-overlay.active { display: flex; }
+
+.t-modal-card {
+    background: var(--bg-white);
+    border-radius: var(--radius-xl);
+    padding: var(--sp-8) var(--sp-6);
+    width: 90%;
+    max-width: 400px;
+    box-shadow: var(--shadow-lg);
+    animation: t-slide-up 0.3s var(--ease);
+}
+
+.t-modal-title {
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: var(--sp-2);
+}
+
+.t-modal-desc {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    margin-bottom: var(--sp-5);
+}
+
+.t-modal-input {
+    width: 100%;
+    padding: var(--sp-3) var(--sp-4);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: var(--text-base);
+    font-family: inherit;
+    outline: none;
+    transition: border-color var(--transition);
+    margin-bottom: var(--sp-4);
+    color: var(--text-dark);
+}
+
+.t-modal-input:focus { border-color: var(--primary); }
+
+.t-modal-actions {
+    display: flex;
+    gap: var(--sp-3);
+}
+
+.t-modal-btn {
+    flex: 1;
+    padding: var(--sp-3) var(--sp-4);
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all var(--transition);
+}
+
+.t-modal-btn.cancel  { background: var(--surface-alt); color: var(--text-muted); }
+.t-modal-btn.confirm { background: var(--primary-dark); color: var(--text-white); }
+.t-modal-btn.danger  { background: var(--wrong); color: var(--text-white); }
+
+/* ── Teacher Form (styled inputs for auth pages) ── */
+.t-form-group {
+    text-align: left;
+    margin-bottom: var(--sp-4);
+}
+
+.t-form-label {
+    display: block;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-mid);
+    margin-bottom: var(--sp-2);
+}
+
+.t-input-wrapper { position: relative; }
+
+.t-input-icon {
+    position: absolute;
+    left: var(--sp-4);
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: var(--text-lg);
+    color: var(--text-muted-soft);
+}
+
+.t-form-input {
+    width: 100%;
+    padding: var(--sp-4) var(--sp-4) var(--sp-4) var(--sp-12);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: var(--text-base);
+    font-family: inherit;
+    background: rgba(255, 255, 255, 0.8);
+    transition: all var(--transition);
+    outline: none;
+    color: var(--text-dark);
+}
+
+.t-form-input::placeholder { color: var(--text-muted-soft); }
+
+.t-form-input:focus {
+    border-color: var(--teacher);
+    background: var(--bg-white);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.08);
+}
+
+/* ── Teacher Action Button (gradient) ── */
+.t-btn-action {
+    width: 100%;
+    padding: var(--sp-4);
+    background: linear-gradient(135deg, var(--primary-mid) 0%, var(--primary-dark) 100%);
+    color: var(--text-white);
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: var(--text-base);
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all var(--transition);
+    box-shadow: 0 4px 16px rgba(27, 122, 132, 0.25);
+}
+
+.t-btn-action:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(27, 122, 132, 0.3);
+}
+
+.t-btn-action:active { transform: translateY(0); }
+
+/* ── Google OAuth Button ── */
+.t-btn-google {
+    width: 100%;
+    padding: var(--sp-4);
+    background: var(--bg-white);
+    color: var(--text-dark);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: var(--text-base);
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-3);
+}
+
+.t-btn-google:hover {
+    border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(27, 122, 132, 0.1);
+    transform: translateY(-1px);
+}
+
+.t-btn-google img { width: 20px; height: 20px; }
+
+/* ── Empty State ── */
+.t-empty-state {
+    text-align: center;
+    padding: var(--sp-12) var(--sp-5);
+    color: var(--text-muted);
+}
+
+.t-empty-icon {
+    font-size: 3rem;
+    color: var(--text-muted-soft);
+    margin-bottom: var(--sp-4);
+}
+
+.t-empty-title {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: var(--sp-2);
+}
+
+.t-empty-desc {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+}
+
+/* ── Teacher Logo Icon ── */
+.t-logo-icon {
+    width: 72px; height: 72px;
+    margin: 0 auto var(--sp-5);
+    background: linear-gradient(135deg, var(--primary-mid) 0%, var(--primary-dark) 100%);
+    border-radius: var(--radius-xl);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    box-shadow: 0 8px 24px rgba(27, 122, 132, 0.25);
+}
+
+/* ── Profile Section ── */
+.t-profile-section {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+}
+
+.t-profile-avatar {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.2);
+    object-fit: cover;
+}
+
+.t-profile-avatar-placeholder {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--text-xl);
+    color: var(--text-white);
+}
+
+/* ── App Version ── */
+.t-app-version {
+    text-align: center;
+    padding: var(--sp-5);
+    color: var(--text-muted-soft);
+    font-size: var(--text-xs);
+}
+
+/* ── Decorative Dots ── */
+.t-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: var(--sp-6);
+    margin-bottom: calc(var(--sp-2) * -1);
+}
+
+.t-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--primary-dark);
+    opacity: 0.12;
+}
+
+.t-dot.active {
+    opacity: 0.4;
+    width: 20px;
+    border-radius: var(--sp-1);
+}
+
+/* ── Academy Code Display ── */
+.t-code-display {
+    font-family: monospace;
+    font-size: var(--text-base);
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--teacher);
+    background: var(--teacher-pale);
+    padding: var(--sp-1) var(--sp-3);
+    border-radius: var(--radius-sm);
+}
+
+/* ── Divider ── */
+.t-divider {
+    display: flex;
+    align-items: center;
+    margin: var(--sp-5) 0;
+    color: var(--text-muted-soft);
+    font-size: var(--text-xs);
+}
+
+.t-divider::before,
+.t-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+}
+
+.t-divider::before { margin-right: var(--sp-3); }
+.t-divider::after  { margin-left: var(--sp-3); }
+
+/* ── Hint Text ── */
+.t-hint {
+    text-align: center;
+    font-size: var(--text-xs);
+    color: var(--text-muted-soft);
+    margin-top: var(--sp-4);
+}
+

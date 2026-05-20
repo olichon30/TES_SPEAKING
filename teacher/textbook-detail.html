@@ -6,177 +6,160 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>교재 상세 - TES Speaking</title>
     <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png">
+    <link rel="apple-touch-icon" href="../favicon.png">
+    <link rel="manifest" href="../manifest.json">
     <style>
         .unit-card {
             background: var(--bg-white);
             border-radius: var(--radius-lg);
-            margin-bottom: 12px;
+            margin-bottom: var(--sp-3);
             box-shadow: var(--shadow-sm);
             overflow: hidden;
         }
 
         .unit-header {
-            padding: 16px;
+            padding: var(--sp-4);
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: var(--sp-3);
             cursor: pointer;
             background: var(--primary-pale);
+            transition: background var(--transition);
         }
 
-        .unit-header:hover {
-            background: #e0e7ff;
-        }
+        .unit-header:hover { background: var(--primary-light); }
 
-        .unit-title {
-            flex: 1;
-            font-weight: 600;
-        }
+        .unit-title { flex: 1; font-weight: 600; color: var(--text-dark); }
 
-        .unit-actions {
-            display: flex;
-            gap: 8px;
-        }
+        .unit-actions { display: flex; gap: var(--sp-2); }
 
         .action-btn {
-            padding: 8px;
-            border-radius: var(--radius-md);
+            padding: var(--sp-2);
+            border-radius: var(--radius-sm);
             border: none;
             cursor: pointer;
-            background: white;
-            color: var(--text-gray);
+            background: var(--bg-white);
+            color: var(--text-muted);
+            transition: all var(--transition);
         }
 
-        .action-btn:hover {
-            background: var(--primary);
-            color: white;
-        }
+        .action-btn:hover { background: var(--primary); color: white; }
 
         .sentence-list {
-            padding: 0 16px 16px;
+            padding: 0 var(--sp-4) var(--sp-4);
             display: none;
         }
 
-        .sentence-list.show {
-            display: block;
-        }
+        .sentence-list.show { display: block; }
 
         .sentence-item {
-            padding: 12px;
+            padding: var(--sp-3);
             background: var(--bg-light);
             border-radius: var(--radius-md);
-            margin-bottom: 8px;
+            margin-bottom: var(--sp-2);
             display: flex;
-            gap: 12px;
+            gap: var(--sp-3);
             align-items: flex-start;
         }
 
-        .sentence-content {
-            flex: 1;
-        }
+        .sentence-content { flex: 1; }
 
         .sentence-en {
             font-weight: 500;
             color: var(--text-dark);
+            font-size: var(--text-base);
         }
 
         .sentence-kr {
-            font-size: 0.875rem;
-            color: var(--text-gray);
-            margin-top: 4px;
+            font-size: var(--text-sm);
+            color: var(--text-muted);
+            margin-top: var(--sp-1);
         }
 
-        .sentence-actions {
-            display: flex;
-            gap: 4px;
-        }
+        .sentence-actions { display: flex; gap: var(--sp-1); }
 
         .modal {
             display: none;
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
             justify-content: center;
             align-items: center;
             z-index: 1000;
         }
 
-        .modal.show {
-            display: flex;
-        }
+        .modal.show { display: flex; }
 
         .modal-content {
-            background: white;
-            border-radius: var(--radius-lg);
-            padding: 24px;
+            background: var(--bg-white);
+            border-radius: var(--radius-xl);
+            padding: var(--sp-6);
             width: 90%;
             max-width: 500px;
             max-height: 80vh;
             overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            animation: t-slide-up 0.3s var(--ease);
         }
 
         .modal-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: var(--sp-5);
         }
 
         .modal-title {
-            font-size: 1.1rem;
-            font-weight: 600;
+            font-size: var(--text-lg);
+            font-weight: 700;
+            color: var(--text-dark);
         }
 
         .close-btn {
             background: none;
             border: none;
-            font-size: 1.5rem;
+            font-size: var(--text-2xl);
             cursor: pointer;
-            color: var(--text-gray);
+            color: var(--text-muted);
         }
 
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        .form-label {
-            display: block;
-            margin-bottom: 6px;
-            font-weight: 500;
-        }
-
-        .form-input,
         .form-textarea {
             width: 100%;
-            padding: 12px;
-            border: 1px solid var(--border);
+            padding: var(--sp-3);
+            border: 1.5px solid var(--border);
             border-radius: var(--radius-md);
-            font-size: 1rem;
-        }
-
-        .form-textarea {
+            font-size: var(--text-base);
+            font-family: inherit;
             min-height: 80px;
             resize: vertical;
+            outline: none;
+            transition: border-color var(--transition);
         }
+
+        .form-textarea:focus { border-color: var(--primary); }
 
         .add-btn {
             position: fixed;
             bottom: 80px;
-            right: 20px;
-            width: 56px;
-            height: 56px;
+            right: var(--sp-5);
+            width: 56px; height: 56px;
             border-radius: 50%;
-            background: var(--primary);
+            background: var(--primary-dark);
             color: white;
             border: none;
-            font-size: 1.5rem;
+            font-size: var(--text-2xl);
             cursor: pointer;
             box-shadow: var(--shadow-lg);
+            transition: transform var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
+
+        .add-btn:active { transform: scale(0.92); }
 
         .order-arrows {
             display: flex;
@@ -185,20 +168,16 @@
         }
 
         .order-btn {
-            padding: 4px;
-            background: white;
+            padding: var(--sp-1);
+            background: var(--bg-white);
             border: none;
             cursor: pointer;
-            border-radius: 4px;
+            border-radius: var(--sp-1);
+            transition: background var(--transition);
         }
 
-        .order-btn:hover {
-            background: var(--primary-pale);
-        }
+        .order-btn:hover { background: var(--primary-pale); }
     </style>
-    <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png">
-    <link rel="apple-touch-icon" href="../favicon.png">
-    <link rel="manifest" href="../manifest.json">
 </head>
 
 <body>
@@ -206,19 +185,18 @@
         <header class="app-header">
             <a href="textbooks.html" class="back-btn"><i class="ti ti-arrow-left"></i></a>
             <h1 class="header-title" id="textbookTitle">교재 상세</h1>
-            <div style="width: 40px;"></div>
+            <div style="width:40px;"></div>
         </header>
 
-        <div class="content-area" style="padding-bottom: 100px;">
+        <div class="content-area" style="padding:var(--sp-5); padding-bottom:100px;">
             <div id="unitList">
-                <div style="text-align: center; padding: 40px; color: var(--text-gray);">
-                    <i class="ti ti-loader" style="font-size: 2rem; animation: spin 1s linear infinite;"></i>
+                <div class="t-empty-state">
+                    <i class="ti ti-loader t-empty-icon" style="animation:spin 1s linear infinite;"></i>
                     <p>불러오는 중...</p>
                 </div>
             </div>
         </div>
 
-        <!-- Add Unit Button -->
         <button class="add-btn" onclick="showAddUnitModal()" title="유닛 추가">
             <i class="ti ti-plus"></i>
         </button>
@@ -254,8 +232,7 @@
                 <input type="hidden" id="editSentenceUnitId">
                 <div class="form-group">
                     <label class="form-label">영어 문장</label>
-                    <textarea id="editSentenceEn" class="form-textarea" required
-                        placeholder="Hello, how are you?"></textarea>
+                    <textarea id="editSentenceEn" class="form-textarea" required placeholder="Hello, how are you?"></textarea>
                 </div>
                 <div class="form-group">
                     <label class="form-label">한국어 뜻</label>
@@ -288,12 +265,8 @@
             try {
                 const client = await getSupabase();
 
-                // Get textbook
                 const { data: textbook } = await client
-                    .from('textbooks')
-                    .select('*')
-                    .eq('id', textbookId)
-                    .single();
+                    .from('textbooks').select('*').eq('id', textbookId).single();
 
                 if (!textbook) {
                     showToast('교재를 찾을 수 없습니다', 'error');
@@ -303,21 +276,15 @@
                 textbookData = textbook;
                 document.getElementById('textbookTitle').textContent = textbook.name;
 
-                // Get units with sentences
                 const { data: units } = await client
-                    .from('units')
-                    .select('*')
-                    .eq('textbook_id', textbookId)
+                    .from('units').select('*').eq('textbook_id', textbookId)
                     .order('order_num', { ascending: true });
 
                 unitsData = units || [];
 
-                // Get sentences for each unit
                 for (let unit of unitsData) {
                     const { data: sentences } = await client
-                        .from('sentences')
-                        .select('*')
-                        .eq('unit_id', unit.id)
+                        .from('sentences').select('*').eq('unit_id', unit.id)
                         .order('order_num', { ascending: true });
                     unit.sentences = sentences || [];
                 }
@@ -334,12 +301,11 @@
 
             if (unitsData.length === 0) {
                 list.innerHTML = `
-                    <div style="text-align: center; padding: 40px; color: var(--text-gray);">
-                        <i class="ti ti-folder-off" style="font-size: 3rem;"></i>
-                        <p>유닛이 없습니다</p>
-                        <p style="font-size: 0.85rem;">+ 버튼을 눌러 유닛을 추가하세요</p>
-                    </div>
-                `;
+                    <div class="t-empty-state">
+                        <i class="ti ti-folder-off t-empty-icon"></i>
+                        <div class="t-empty-title">유닛이 없습니다</div>
+                        <div class="t-empty-desc">+ 버튼을 눌러 유닛을 추가하세요</div>
+                    </div>`;
                 return;
             }
 
@@ -354,7 +320,7 @@
                                 <i class="ti ti-chevron-down"></i>
                             </button>
                         </div>
-                        <span class="unit-title">${unit.name} <span style="font-weight: normal; color: var(--text-gray);">(${unit.sentences?.length || 0}문장)</span></span>
+                        <span class="unit-title">${unit.name} <span style="font-weight:normal; color:var(--text-muted);">(${unit.sentences?.length || 0}문장)</span></span>
                         <div class="unit-actions" onclick="event.stopPropagation()">
                             <button class="action-btn" onclick="showEditUnitModal('${unit.id}', '${unit.name}')" title="이름 편집">
                                 <i class="ti ti-edit"></i>
@@ -362,7 +328,7 @@
                             <button class="action-btn" onclick="showAddSentenceModal('${unit.id}')" title="문장 추가">
                                 <i class="ti ti-plus"></i>
                             </button>
-                            <button class="action-btn" onclick="deleteUnit('${unit.id}')" title="삭제" style="color: #DC2626;">
+                            <button class="action-btn" onclick="deleteUnit('${unit.id}')" title="삭제" style="color:var(--wrong);">
                                 <i class="ti ti-trash"></i>
                             </button>
                         </div>
@@ -376,7 +342,7 @@
 
         function renderSentences(sentences, unitId) {
             if (sentences.length === 0) {
-                return '<p style="color: var(--text-gray); text-align: center; padding: 20px;">문장이 없습니다</p>';
+                return '<p style="color:var(--text-muted); text-align:center; padding:var(--sp-5);">문장이 없습니다</p>';
             }
             return sentences.map(s => `
                 <div class="sentence-item">
@@ -388,7 +354,7 @@
                         <button class="action-btn" onclick="showEditSentenceModal('${s.id}', '${unitId}')" title="편집">
                             <i class="ti ti-edit"></i>
                         </button>
-                        <button class="action-btn" onclick="deleteSentence('${s.id}')" title="삭제" style="color: #DC2626;">
+                        <button class="action-btn" onclick="deleteSentence('${s.id}')" title="삭제" style="color:var(--wrong);">
                             <i class="ti ti-trash"></i>
                         </button>
                     </div>
@@ -397,11 +363,9 @@
         }
 
         function toggleSentences(unitId) {
-            const el = document.getElementById('sentences-' + unitId);
-            el.classList.toggle('show');
+            document.getElementById('sentences-' + unitId).classList.toggle('show');
         }
 
-        // ===== Unit Functions =====
         function showAddUnitModal() {
             document.getElementById('unitModalTitle').textContent = '유닛 추가';
             document.getElementById('editUnitId').value = '';
@@ -423,20 +387,12 @@
 
             try {
                 const client = await getSupabase();
-
                 if (id) {
-                    // Update
                     await client.from('units').update({ name }).eq('id', id);
                 } else {
-                    // Insert
                     const orderNum = unitsData.length + 1;
-                    await client.from('units').insert([{
-                        textbook_id: textbookId,
-                        name,
-                        order_num: orderNum
-                    }]);
+                    await client.from('units').insert([{ textbook_id: textbookId, name, order_num: orderNum }]);
                 }
-
                 showToast('저장되었습니다', 'success');
                 hideModal('unitModal');
                 await loadTextbookDetails();
@@ -447,7 +403,6 @@
 
         async function deleteUnit(id) {
             if (!confirm('이 유닛과 모든 문장을 삭제하시겠습니까?')) return;
-
             try {
                 const client = await getSupabase();
                 await client.from('units').delete().eq('id', id);
@@ -461,25 +416,18 @@
         async function moveUnit(unitId, direction) {
             const idx = unitsData.findIndex(u => u.id === unitId);
             const newIdx = idx + direction;
-
             if (newIdx < 0 || newIdx >= unitsData.length) return;
 
             try {
                 const client = await getSupabase();
-                const currentUnit = unitsData[idx];
-                const swapUnit = unitsData[newIdx];
-
-                // Swap order_num
-                await client.from('units').update({ order_num: newIdx + 1 }).eq('id', currentUnit.id);
-                await client.from('units').update({ order_num: idx + 1 }).eq('id', swapUnit.id);
-
+                await client.from('units').update({ order_num: newIdx + 1 }).eq('id', unitsData[idx].id);
+                await client.from('units').update({ order_num: idx + 1 }).eq('id', unitsData[newIdx].id);
                 await loadTextbookDetails();
             } catch (err) {
                 showToast('순서 변경 실패', 'error');
             }
         }
 
-        // ===== Sentence Functions =====
         function showAddSentenceModal(unitId) {
             document.getElementById('sentenceModalTitle').textContent = '문장 추가';
             document.getElementById('editSentenceId').value = '';
@@ -511,34 +459,23 @@
 
             try {
                 const client = await getSupabase();
-
                 if (id) {
-                    // Update
                     await client.from('sentences').update({ sentence_en, sentence_kr }).eq('id', id);
                 } else {
-                    // Insert
                     const unit = unitsData.find(u => u.id === unitId);
                     const orderNum = (unit?.sentences?.length || 0) + 1;
-                    await client.from('sentences').insert([{
-                        unit_id: unitId,
-                        sentence_en,
-                        sentence_kr,
-                        order_num: orderNum
-                    }]);
+                    await client.from('sentences').insert([{ unit_id: unitId, sentence_en, sentence_kr, order_num: orderNum }]);
                 }
-
                 showToast('저장되었습니다', 'success');
                 hideModal('sentenceModal');
                 await loadTextbookDetails();
             } catch (err) {
-                console.error('Save error:', err);
                 showToast('저장 실패', 'error');
             }
         });
 
         async function deleteSentence(id) {
             if (!confirm('이 문장을 삭제하시겠습니까?')) return;
-
             try {
                 const client = await getSupabase();
                 await client.from('sentences').delete().eq('id', id);

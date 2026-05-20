@@ -6,289 +6,160 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>녹화 복구 도구 - TES Speaking</title>
     <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet">
     <style>
-        body {
-            font-family: 'Noto Sans KR', sans-serif;
-            background: #f8fafc;
-        }
-
         .recovery-container {
             max-width: 900px;
             margin: 0 auto;
-            padding: 20px;
+            padding: var(--sp-5);
         }
 
         .page-header {
             display: flex;
             align-items: center;
-            gap: 12px;
-            margin-bottom: 24px;
-            padding-bottom: 16px;
+            gap: var(--sp-3);
+            margin-bottom: var(--sp-6);
+            padding-bottom: var(--sp-4);
             border-bottom: 2px solid var(--border);
         }
 
-        .page-header h1 {
-            font-size: 1.3rem;
-            font-weight: 700;
-        }
-
-        .page-header .back-link {
-            color: var(--text-gray);
-            text-decoration: none;
-            font-size: 1.5rem;
-        }
+        .page-header h1 { font-size: var(--text-xl); font-weight: 700; }
+        .page-header .back-link { color: var(--text-muted); text-decoration: none; font-size: var(--text-2xl); }
 
         .status-banner {
-            padding: 16px 20px;
+            padding: var(--sp-4) var(--sp-5);
             border-radius: var(--radius-lg);
-            margin-bottom: 20px;
-            font-size: 0.9rem;
+            margin-bottom: var(--sp-5);
+            font-size: var(--text-sm);
         }
 
-        .status-banner.scanning {
-            background: #EFF6FF;
-            color: #1D4ED8;
-            border: 1px solid #BFDBFE;
-        }
-
-        .status-banner.found {
-            background: #FEF3C7;
-            color: #92400E;
-            border: 1px solid #FDE68A;
-        }
-
-        .status-banner.success {
-            background: #DCFCE7;
-            color: #166534;
-            border: 1px solid #BBF7D0;
-        }
-
-        .status-banner.empty {
-            background: #F0FDF4;
-            color: #15803D;
-            border: 1px solid #BBF7D0;
-        }
+        .status-banner.scanning { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+        .status-banner.found    { background: var(--accent-orange-pale); color: #92400E; border: 1px solid #FDE68A; }
+        .status-banner.success  { background: var(--correct-pale); color: var(--correct-dark); border: 1px solid #BBF7D0; }
+        .status-banner.empty    { background: var(--correct-pale); color: var(--correct-dark); border: 1px solid #BBF7D0; }
 
         .orphan-card {
-            background: white;
+            background: var(--bg-white);
             border-radius: var(--radius-lg);
             border: 1px solid var(--border);
-            margin-bottom: 16px;
+            margin-bottom: var(--sp-4);
             overflow: hidden;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            box-shadow: var(--shadow-xs);
         }
 
         .orphan-header {
-            padding: 16px 20px;
-            background: #FFF7ED;
+            padding: var(--sp-4) var(--sp-5);
+            background: var(--accent-orange-pale);
             border-bottom: 1px solid #FED7AA;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
 
-        .orphan-header .folder-name {
-            font-weight: 600;
-            color: #9A3412;
-            font-size: 0.85rem;
-            font-family: monospace;
-        }
+        .orphan-header .folder-name { font-weight: 600; color: #9A3412; font-size: var(--text-sm); font-family: monospace; }
+        .orphan-header .file-count { font-size: var(--text-xs); color: #C2410C; background: #FFEDD5; padding: 2px var(--sp-2); border-radius: var(--radius-full); }
 
-        .orphan-header .file-count {
-            font-size: 0.8rem;
-            color: #C2410C;
-            background: #FFEDD5;
-            padding: 2px 10px;
-            border-radius: 20px;
-        }
-
-        .orphan-files {
-            padding: 16px 20px;
-        }
+        .orphan-files { padding: var(--sp-4) var(--sp-5); }
 
         .file-row {
             display: flex;
             align-items: flex-start;
-            gap: 12px;
-            padding: 12px 0;
-            border-bottom: 1px solid #f1f5f9;
+            gap: var(--sp-3);
+            padding: var(--sp-3) 0;
+            border-bottom: 1px solid var(--border-soft);
         }
 
-        .file-row:last-child {
-            border-bottom: none;
-        }
+        .file-row:last-child { border-bottom: none; }
 
         .file-preview {
-            width: 140px;
-            min-width: 140px;
+            width: 140px; min-width: 140px;
             aspect-ratio: 16/9;
-            background: #000;
-            border-radius: 8px;
+            background: var(--bg-dark);
+            border-radius: var(--radius-sm);
             overflow: hidden;
             cursor: pointer;
             position: relative;
         }
 
-        .file-preview video {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
+        .file-preview video { width: 100%; height: 100%; object-fit: cover; }
 
         .file-preview .play-overlay {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            position: absolute; inset: 0;
+            display: flex; align-items: center; justify-content: center;
             background: rgba(0,0,0,0.3);
-            transition: opacity 0.2s;
+            transition: opacity var(--transition);
         }
 
-        .file-preview .play-overlay i {
-            font-size: 2rem;
-            color: white;
-        }
+        .file-preview .play-overlay i { font-size: 2rem; color: white; }
+        .file-preview:hover .play-overlay { opacity: 0; }
 
-        .file-preview:hover .play-overlay {
-            opacity: 0;
-        }
+        .file-info { flex: 1; }
+        .file-name { font-weight: 500; font-size: var(--text-sm); color: var(--text-dark); }
 
-        .file-icon {
-            font-size: 1.5rem;
-            color: var(--primary);
-        }
-
-        .file-info {
-            flex: 1;
-        }
-
-        .file-name {
-            font-weight: 500;
-            font-size: 0.9rem;
-            color: var(--text-dark);
-        }
-
-        .file-parsed {
-            font-size: 0.8rem;
-            color: var(--text-gray);
-            margin-top: 2px;
-        }
-
-        .file-parsed .detected-name {
-            color: #7C3AED;
-            font-weight: 600;
-        }
+        .file-parsed { font-size: var(--text-xs); color: var(--text-muted); margin-top: 2px; }
+        .file-parsed .detected-name { color: var(--teacher); font-weight: 600; }
 
         .assign-select {
-            padding: 8px 12px;
+            padding: var(--sp-2) var(--sp-3);
             border: 1px solid var(--border);
             border-radius: var(--radius-md);
-            font-size: 0.85rem;
+            font-size: var(--text-sm);
             font-family: inherit;
             min-width: 150px;
-            background: white;
+            background: var(--bg-white);
         }
 
-        .assign-select:focus {
-            border-color: var(--primary);
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(45, 149, 150, 0.1);
-        }
+        .assign-select:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px var(--primary-pale); }
 
         .action-bar {
-            position: sticky;
-            bottom: 0;
-            background: white;
-            padding: 16px 20px;
+            position: sticky; bottom: 0;
+            background: var(--bg-white);
+            padding: var(--sp-4) var(--sp-5);
             border-top: 1px solid var(--border);
-            display: flex;
-            gap: 12px;
+            display: flex; gap: var(--sp-3);
             justify-content: flex-end;
             box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
         }
 
         .btn-recover {
-            padding: 12px 24px;
-            background: linear-gradient(135deg, #2D9596 0%, #40B4B4 100%);
-            color: white;
-            border: none;
+            padding: var(--sp-3) var(--sp-6);
+            background: linear-gradient(135deg, var(--primary-mid) 0%, var(--primary-dark) 100%);
+            color: white; border: none;
             border-radius: var(--radius-md);
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            font-family: inherit;
+            font-size: var(--text-sm); font-weight: 600;
+            cursor: pointer; font-family: inherit;
         }
 
-        .btn-recover:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
+        .btn-recover:disabled { opacity: 0.5; cursor: not-allowed; }
 
         .btn-delete-file {
-            padding: 6px 10px;
-            background: #FEE2E2;
-            color: #DC2626;
-            border: none;
-            border-radius: 6px;
-            font-size: 0.75rem;
-            cursor: pointer;
-            font-family: inherit;
-            white-space: nowrap;
-            transition: background 0.2s;
+            padding: var(--sp-1) var(--sp-2);
+            background: var(--wrong-pale); color: var(--wrong-dark);
+            border: none; border-radius: 6px;
+            font-size: var(--text-xs); cursor: pointer;
+            font-family: inherit; white-space: nowrap;
+            transition: background var(--transition);
         }
 
-        .btn-delete-file:hover {
-            background: #FECACA;
-        }
-
-        .btn-scan {
-            padding: 12px 24px;
-            background: #4F46E5;
-            color: white;
-            border: none;
-            border-radius: var(--radius-md);
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            font-family: inherit;
-        }
-
-        .progress-bar-container {
-            width: 100%;
-            height: 6px;
-            background: #E2E8F0;
-            border-radius: 3px;
-            margin-top: 12px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #2D9596, #5EEAD4);
-            border-radius: 3px;
-            transition: width 0.3s;
-        }
+        .btn-delete-file:hover { background: #FECACA; }
 
         .log-area {
-            margin-top: 16px;
-            padding: 12px 16px;
-            background: #1E293B;
-            color: #94A3B8;
+            margin-top: var(--sp-4);
+            padding: var(--sp-3) var(--sp-4);
+            background: var(--bg-dark);
+            color: var(--text-muted-soft);
             border-radius: var(--radius-md);
             font-family: monospace;
-            font-size: 0.8rem;
+            font-size: var(--text-xs);
             max-height: 200px;
             overflow-y: auto;
             display: none;
         }
 
         .log-area .log-success { color: #4ADE80; }
-        .log-area .log-error { color: #F87171; }
-        .log-area .log-info { color: #60A5FA; }
+        .log-area .log-error   { color: #F87171; }
+        .log-area .log-info    { color: #60A5FA; }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
 
@@ -298,20 +169,20 @@
             <a href="dashboard.html" class="back-link">←</a>
             <div>
                 <h1>🔧 녹화 복구 도구</h1>
-                <p style="font-size: 0.85rem; color: var(--text-gray); margin-top: 4px;">
+                <p style="font-size:var(--text-sm); color:var(--text-muted); margin-top:var(--sp-1);">
                     잘못된 폴더에 저장된 녹화를 올바른 학생에게 연결합니다
                 </p>
             </div>
         </div>
 
         <div id="statusBanner" class="status-banner scanning">
-            <i class="ti ti-loader" style="animation: spin 1s linear infinite;"></i>
+            <i class="ti ti-loader" style="animation:spin 1s linear infinite;"></i>
             스캔 중... Storage에서 고아 폴더를 찾고 있습니다
         </div>
 
         <div id="orphanList"></div>
 
-        <div id="actionBar" class="action-bar" style="display: none;">
+        <div id="actionBar" class="action-bar" style="display:none;">
             <button class="btn-recover" id="recoverBtn" onclick="startRecovery()">
                 <i class="ti ti-arrows-transfer-down"></i> 선택한 녹화 복구하기
             </button>
@@ -323,21 +194,13 @@
     <script src="../js/supabase.js"></script>
     <script>
         let allStudents = [];
-        let orphanFolders = []; // { folderId, files: [{name, path, parsedName, date}] }
+        let orphanFolders = [];
 
         document.addEventListener('DOMContentLoaded', async () => {
-            // Auth check
             const { data: session } = await getTeacherSession();
-            if (!session || !session.user) {
-                window.location.href = 'login.html';
-                return;
-            }
+            if (!session || !session.user) { window.location.href = 'login.html'; return; }
             const academy = getCurrentAcademy();
-            if (!academy) {
-                window.location.href = 'academy-setup.html';
-                return;
-            }
-
+            if (!academy) { window.location.href = 'academy-setup.html'; return; }
             await scanStorage();
         });
 
@@ -345,42 +208,22 @@
             const client = await getSupabase();
             if (!client) return;
 
-            // 1. Get all students from DB
             const { data: students } = await getStudents();
             allStudents = students || [];
             const studentIds = new Set(allStudents.map(s => s.id));
 
-            console.log('📋 DB students:', allStudents.length, 'IDs:', [...studentIds]);
+            const { data: folders, error } = await client.storage.from('recordings').list('', { limit: 500 });
 
-            // 2. List all top-level folders in recordings bucket
-            const { data: folders, error } = await client.storage
-                .from('recordings')
-                .list('', { limit: 500 });
+            if (error) { updateStatus('error', '❌ Storage 스캔 실패: ' + error.message); return; }
 
-            if (error) {
-                updateStatus('error', '❌ Storage 스캔 실패: ' + error.message);
-                return;
-            }
-
-            console.log('📂 All folders:', folders);
-
-            // 3. Find orphan folders (not matching any student UUID)
             orphanFolders = [];
 
             for (const folder of folders) {
-                // Skip files (only check folders)
                 if (folder.id !== null && folder.name.includes('.')) continue;
-
                 const folderId = folder.name;
-
-                // Check if this folder ID exists in students table
                 if (studentIds.has(folderId)) continue;
 
-                // It's an orphan! List its files
-                const { data: files } = await client.storage
-                    .from('recordings')
-                    .list(folderId, { limit: 100 });
-
+                const { data: files } = await client.storage.from('recordings').list(folderId, { limit: 100 });
                 if (!files || files.length === 0) continue;
 
                 const webmFiles = files.filter(f => f.name.endsWith('.webm'));
@@ -388,73 +231,47 @@
 
                 const parsedFiles = webmFiles.map(f => {
                     const parsed = parseFileName(f.name);
-                    return {
-                        name: f.name,
-                        path: `${folderId}/${f.name}`,
-                        created_at: f.created_at,
-                        ...parsed
-                    };
+                    return { name: f.name, path: `${folderId}/${f.name}`, created_at: f.created_at, ...parsed };
                 });
 
-                orphanFolders.push({
-                    folderId,
-                    files: parsedFiles,
-                    isNumericId: /^\d+$/.test(folderId)
-                });
+                orphanFolders.push({ folderId, files: parsedFiles, isNumericId: /^\d+$/.test(folderId) });
             }
-
-            console.log('🔍 Orphan folders found:', orphanFolders.length);
 
             if (orphanFolders.length === 0) {
                 updateStatus('empty', '✅ 고아 녹화가 없습니다! 모든 녹화가 올바른 학생에게 연결되어 있습니다.');
                 document.getElementById('orphanList').innerHTML = '';
             } else {
                 const totalFiles = orphanFolders.reduce((sum, f) => sum + f.files.length, 0);
-                updateStatus('found', `⚠️ ${orphanFolders.length}개의 고아 폴더에서 ${totalFiles}개의 녹화를 발견했습니다. 아래에서 올바른 학생을 선택해주세요.`);
+                updateStatus('found', `⚠️ ${orphanFolders.length}개의 고아 폴더에서 ${totalFiles}개의 녹화를 발견했습니다.`);
                 renderOrphans();
                 document.getElementById('actionBar').style.display = 'flex';
             }
         }
 
         function parseFileName(filename) {
-            // Format: EnglishName_Rec_20260327_1639.webm or EnglishName_U1_20260327_1639.webm
             const name = filename.replace('.webm', '');
             const parts = name.split('_');
-
             let studentName = parts[0] || '알 수 없음';
-            let unitInfo = '';
-            let dateStr = '';
+            let unitInfo = '', dateStr = '';
 
-            if (parts.length >= 4) {
-                // Name_Unit_Date_Time
-                unitInfo = parts[1];
-                dateStr = parts[2] + '_' + parts[3];
-            } else if (parts.length === 3) {
-                unitInfo = parts[1];
-                dateStr = parts[2];
-            }
+            if (parts.length >= 4) { unitInfo = parts[1]; dateStr = parts[2] + '_' + parts[3]; }
+            else if (parts.length === 3) { unitInfo = parts[1]; dateStr = parts[2]; }
 
-            // Format date for display
             let displayDate = dateStr;
             const dateMatch = dateStr.match(/(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})/);
-            if (dateMatch) {
-                displayDate = `${dateMatch[1]}-${dateMatch[2]}-${dateMatch[3]} ${dateMatch[4]}:${dateMatch[5]}`;
-            }
+            if (dateMatch) displayDate = `${dateMatch[1]}-${dateMatch[2]}-${dateMatch[3]} ${dateMatch[4]}:${dateMatch[5]}`;
 
             return { studentName, unitInfo, displayDate };
         }
 
         function renderOrphans() {
             const container = document.getElementById('orphanList');
-
-            // Build student options HTML
             const studentOptions = allStudents
                 .sort((a, b) => a.name.localeCompare(b.name, 'ko'))
                 .map(s => `<option value="${s.id}">${s.name} (${s.grade || '학년 미설정'})</option>`)
                 .join('');
 
             let html = '';
-
             for (const orphan of orphanFolders) {
                 const folderLabel = orphan.isNumericId
                     ? `🔴 임시 ID: ${orphan.folderId}`
@@ -467,19 +284,19 @@
                         <span class="file-count">${orphan.files.length}개 파일</span>
                     </div>
                     <div class="orphan-files">
-                        <div style="margin-bottom: 12px;">
-                            <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-dark);">
+                        <div style="margin-bottom:var(--sp-3);">
+                            <label style="font-size:var(--text-sm); font-weight:600; color:var(--text-dark);">
                                 이 폴더의 모든 녹화를 다음 학생에게 연결:
                             </label>
-                            <select class="assign-select folder-assign" data-folder="${orphan.folderId}" 
-                                    style="width: 100%; margin-top: 6px; padding: 12px;">
+                            <select class="assign-select folder-assign" data-folder="${orphan.folderId}"
+                                    style="width:100%; margin-top:var(--sp-1); padding:var(--sp-3);">
                                 <option value="">-- 학생 선택 --</option>
                                 <option value="__new__">➕ 새 학생으로 등록</option>
                                 ${studentOptions}
                             </select>
-                            <input type="text" class="new-student-name" data-folder="${orphan.folderId}" 
-                                   placeholder="새 학생 이름 입력" 
-                                   style="display:none; width:100%; margin-top:6px; padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius-md); font-family:inherit;">
+                            <input type="text" class="new-student-name" data-folder="${orphan.folderId}"
+                                   placeholder="새 학생 이름 입력"
+                                   style="display:none; width:100%; margin-top:var(--sp-1); padding:var(--sp-2) var(--sp-3); border:1px solid var(--border); border-radius:var(--radius-md); font-family:inherit;">
                         </div>
                         ${orphan.files.map(f => {
                             const videoUrl = getFilePublicUrl(f.path);
@@ -505,24 +322,19 @@
                         </div>`;
                         }).join('')}
                     </div>
-                </div>
-                `;
+                </div>`;
             }
 
             container.innerHTML = html;
 
-            // Add event listeners for "new student" option
             document.querySelectorAll('.folder-assign').forEach(select => {
                 select.addEventListener('change', (e) => {
                     const folder = e.target.dataset.folder;
                     const nameInput = document.querySelector(`.new-student-name[data-folder="${folder}"]`);
                     if (e.target.value === '__new__') {
                         nameInput.style.display = 'block';
-                        // Pre-fill with detected name from first file
                         const orphan = orphanFolders.find(o => o.folderId === folder);
-                        if (orphan && orphan.files.length > 0) {
-                            nameInput.value = orphan.files[0].studentName;
-                        }
+                        if (orphan && orphan.files.length > 0) nameInput.value = orphan.files[0].studentName;
                     } else {
                         nameInput.style.display = 'none';
                     }
@@ -536,15 +348,13 @@
 
             const btn = document.getElementById('recoverBtn');
             btn.disabled = true;
-            btn.innerHTML = '<i class="ti ti-loader" style="animation: spin 1s linear infinite;"></i> 복구 중...';
+            btn.innerHTML = '<i class="ti ti-loader" style="animation:spin 1s linear infinite;"></i> 복구 중...';
 
             const logArea = document.getElementById('logArea');
             logArea.style.display = 'block';
             logArea.innerHTML = '';
 
-            let successCount = 0;
-            let errorCount = 0;
-            let skippedCount = 0;
+            let successCount = 0, errorCount = 0, skippedCount = 0;
 
             for (const orphan of orphanFolders) {
                 const select = document.querySelector(`.folder-assign[data-folder="${orphan.folderId}"]`);
@@ -558,7 +368,6 @@
 
                 let targetStudentId = selectedValue;
 
-                // Create new student if needed
                 if (selectedValue === '__new__') {
                     const nameInput = document.querySelector(`.new-student-name[data-folder="${orphan.folderId}"]`);
                     const newName = nameInput ? nameInput.value.trim() : '';
@@ -580,59 +389,28 @@
 
                     targetStudentId = newStudent.id;
                     addLog(`✅ 학생 등록 완료: ${newName} (${targetStudentId})`, 'success');
-                    
-                    // Add to allStudents for reference
                     allStudents.push(newStudent);
                 }
 
                 const targetStudent = allStudents.find(s => s.id === targetStudentId);
                 const targetName = targetStudent ? targetStudent.name : targetStudentId;
 
-                // Move each file: download → upload to new path → delete old
                 for (const file of orphan.files) {
                     try {
                         addLog(`📥 다운로드 중: ${file.name}`, 'info');
+                        const { data: blob, error: dlError } = await client.storage.from('recordings').download(file.path);
+                        if (dlError) { addLog(`❌ 다운로드 실패: ${file.name} - ${dlError.message}`, 'error'); errorCount++; continue; }
 
-                        // Download file
-                        const { data: blob, error: dlError } = await client.storage
-                            .from('recordings')
-                            .download(file.path);
-
-                        if (dlError) {
-                            addLog(`❌ 다운로드 실패: ${file.name} - ${dlError.message}`, 'error');
-                            errorCount++;
-                            continue;
-                        }
-
-                        // Upload to correct student folder
                         const newPath = `${targetStudentId}/${file.name}`;
                         addLog(`📤 업로드 중: ${newPath}`, 'info');
+                        const { error: upError } = await client.storage.from('recordings').upload(newPath, blob, { contentType: 'video/webm', upsert: true });
+                        if (upError) { addLog(`❌ 업로드 실패: ${newPath} - ${upError.message}`, 'error'); errorCount++; continue; }
 
-                        const { error: upError } = await client.storage
-                            .from('recordings')
-                            .upload(newPath, blob, {
-                                contentType: 'video/webm',
-                                upsert: true
-                            });
-
-                        if (upError) {
-                            addLog(`❌ 업로드 실패: ${newPath} - ${upError.message}`, 'error');
-                            errorCount++;
-                            continue;
-                        }
-
-                        // Delete old file
-                        const { error: delError } = await client.storage
-                            .from('recordings')
-                            .remove([file.path]);
-
-                        if (delError) {
-                            addLog(`⚠️ 원본 삭제 실패 (파일은 복사됨): ${file.path}`, 'error');
-                        }
+                        const { error: delError } = await client.storage.from('recordings').remove([file.path]);
+                        if (delError) addLog(`⚠️ 원본 삭제 실패 (파일은 복사됨): ${file.path}`, 'error');
 
                         addLog(`✅ 완료: ${file.name} → ${targetName}`, 'success');
                         successCount++;
-
                     } catch (e) {
                         addLog(`❌ 오류: ${file.name} - ${e.message}`, 'error');
                         errorCount++;
@@ -640,7 +418,6 @@
                 }
             }
 
-            // Summary
             addLog('', 'info');
             addLog(`========= 복구 완료 =========`, 'info');
             addLog(`✅ 성공: ${successCount}개`, 'success');
@@ -671,35 +448,21 @@
 
         async function deleteFile(path, btnEl) {
             if (!confirm('이 녹화를 영구 삭제하시겠습니까?')) return;
-
             btnEl.disabled = true;
-            btnEl.innerHTML = '<i class="ti ti-loader" style="animation: spin 1s linear infinite;"></i>';
+            btnEl.innerHTML = '<i class="ti ti-loader" style="animation:spin 1s linear infinite;"></i>';
 
             try {
                 const client = await getSupabase();
                 const { error } = await client.storage.from('recordings').remove([path]);
+                if (error) { alert('삭제 실패: ' + error.message); btnEl.disabled = false; btnEl.innerHTML = '<i class="ti ti-trash"></i> 삭제'; return; }
 
-                if (error) {
-                    alert('삭제 실패: ' + error.message);
-                    btnEl.disabled = false;
-                    btnEl.innerHTML = '<i class="ti ti-trash"></i> 삭제';
-                    return;
-                }
-
-                // Remove from UI
                 const rowId = 'file-' + path.replace(/[\W]/g, '_');
                 const row = document.getElementById(rowId);
-                if (row) {
-                    row.style.opacity = '0.3';
-                    row.style.pointerEvents = 'none';
-                    setTimeout(() => row.remove(), 300);
-                }
+                if (row) { row.style.opacity = '0.3'; row.style.pointerEvents = 'none'; setTimeout(() => row.remove(), 300); }
 
-                // Update orphanFolders data
                 for (const orphan of orphanFolders) {
                     orphan.files = orphan.files.filter(f => f.path !== path);
                 }
-
             } catch (e) {
                 alert('삭제 오류: ' + e.message);
                 btnEl.disabled = false;
@@ -714,24 +477,10 @@
         function togglePreview(el) {
             const video = el.querySelector('video');
             const overlay = el.querySelector('.play-overlay');
-            if (video.paused) {
-                video.play();
-                overlay.style.display = 'none';
-                video.controls = true;
-            } else {
-                video.pause();
-                overlay.style.display = 'flex';
-                video.controls = false;
-            }
+            if (video.paused) { video.play(); overlay.style.display = 'none'; video.controls = true; }
+            else { video.pause(); overlay.style.display = 'flex'; video.controls = false; }
         }
     </script>
-
-    <style>
-        @keyframes spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-    </style>
 </body>
 
 </html>

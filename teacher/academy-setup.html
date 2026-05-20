@@ -7,501 +7,177 @@
         content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>학원 설정 - TES Speaking</title>
     <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet">
+    <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png">
+    <link rel="apple-touch-icon" href="../favicon.png">
+    <link rel="manifest" href="../manifest.json">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Noto Sans KR', sans-serif;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, #e8f0fe 0%, #f0e6f6 30%, #e8f6f6 60%, #dbeafe 100%);
-            position: relative;
-        }
-
-        .bg-orb {
-            position: fixed;
-            border-radius: 50%;
-            filter: blur(80px);
-            opacity: 0.3;
-            animation: float 8s ease-in-out infinite;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .bg-orb-1 {
-            width: 260px;
-            height: 260px;
-            background: radial-gradient(circle, #7C3AED 0%, transparent 70%);
-            top: -60px;
-            right: -30px;
-            animation-duration: 11s;
-        }
-
-        .bg-orb-2 {
-            width: 220px;
-            height: 220px;
-            background: radial-gradient(circle, #2D9596 0%, transparent 70%);
-            bottom: -50px;
-            left: -30px;
-            animation-duration: 13s;
-            animation-delay: -4s;
-        }
-
-        @keyframes float {
-
-            0%,
-            100% {
-                transform: translateY(0px) scale(1);
-            }
-
-            50% {
-                transform: translateY(-20px) scale(1.03);
-            }
-        }
-
-        .setup-card {
-            position: relative;
-            z-index: 1;
-            width: 92%;
-            max-width: 480px;
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.6);
-            border-radius: 28px;
-            padding: 40px 32px 36px;
-            box-shadow: 0 8px 32px rgba(45, 149, 150, 0.12);
-            animation: slideUp 0.5s ease-out;
-        }
-
-        @keyframes slideUp {
-            from {
-                opacity: 0;
-                transform: translateY(24px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 32px;
-        }
-
-        .header-icon {
-            width: 64px;
-            height: 64px;
-            margin: 0 auto 16px;
-            background: linear-gradient(135deg, #2D9596, #7C3AED);
-            border-radius: 18px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 28px;
-            color: white;
-            box-shadow: 0 6px 20px rgba(124, 58, 237, 0.3);
-        }
-
-        .header h1 {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: #1A1A2E;
-            margin-bottom: 6px;
-        }
-
-        .header p {
-            font-size: 0.9rem;
-            color: #64748B;
-        }
-
-        /* User info bar */
-        .user-bar {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 16px;
-            background: rgba(124, 58, 237, 0.04);
-            border: 1px solid rgba(124, 58, 237, 0.1);
-            border-radius: 14px;
-            margin-bottom: 28px;
-        }
-
-        .user-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: #e2e8f0;
-            object-fit: cover;
-        }
-
-        .user-info {
-            flex: 1;
-        }
-
-        .user-name {
-            font-weight: 600;
-            font-size: 0.95rem;
-            color: #1A1A2E;
-        }
-
-        .user-email {
-            font-size: 0.8rem;
-            color: #64748B;
-        }
-
-        .btn-logout {
-            background: none;
-            border: none;
-            color: #94A3B8;
-            cursor: pointer;
-            font-size: 1.2rem;
-            padding: 8px;
-            border-radius: 8px;
-            transition: all 0.2s;
-        }
-
-        .btn-logout:hover {
-            color: #EF4444;
-            background: rgba(239, 68, 68, 0.08);
-        }
-
-        /* Tab */
-        .tab-group {
-            display: flex;
-            background: #F1F5F9;
-            border-radius: 12px;
-            padding: 4px;
-            margin-bottom: 24px;
-        }
-
-        .tab-btn {
-            flex: 1;
-            padding: 12px;
-            border: none;
-            border-radius: 10px;
-            background: transparent;
-            font-family: 'Noto Sans KR', sans-serif;
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: #64748B;
-            cursor: pointer;
-            transition: all 0.25s;
-        }
-
-        .tab-btn.active {
-            background: white;
-            color: #1A1A2E;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-            font-weight: 600;
-        }
-
-        .tab-panel {
-            display: none;
-        }
-
-        .tab-panel.active {
-            display: block;
-        }
-
-        /* Form */
-        .form-group {
-            text-align: left;
-            margin-bottom: 18px;
-        }
-
-        .form-label {
-            display: block;
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: #475569;
-            margin-bottom: 8px;
-        }
-
-        .input-wrapper {
-            position: relative;
-        }
-
-        .input-icon {
-            position: absolute;
-            left: 16px;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: 1.2rem;
-            color: #94A3B8;
-        }
-
-        .form-input-styled {
-            width: 100%;
-            padding: 15px 16px 15px 48px;
-            border: 2px solid #e2e8f0;
-            border-radius: 14px;
-            font-size: 1rem;
-            font-family: 'Noto Sans KR', sans-serif;
-            background: rgba(255, 255, 255, 0.8);
-            transition: all 0.3s ease;
-            outline: none;
-            color: #1A1A2E;
-        }
-
-        .form-input-styled::placeholder {
-            color: #94A3B8;
-        }
-
-        .form-input-styled:focus {
-            border-color: #7C3AED;
-            background: white;
-            box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.08);
-        }
-
-        .form-input-styled.code-input {
+        /* Academy-setup specific — code input variant */
+        .t-code-input {
             text-align: center;
             letter-spacing: 6px;
-            font-size: 1.3rem;
+            font-size: var(--text-xl);
             font-weight: 700;
             text-transform: uppercase;
-            padding-left: 16px;
+            padding-left: var(--sp-4) !important;
         }
 
-        .btn-action {
-            width: 100%;
-            padding: 16px;
-            margin-top: 8px;
-            background: linear-gradient(135deg, #2D9596 0%, #3B82F6 60%, #7C3AED 100%);
-            color: white;
-            border: none;
-            border-radius: 14px;
-            font-size: 1.05rem;
-            font-weight: 600;
-            font-family: 'Noto Sans KR', sans-serif;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 16px rgba(124, 58, 237, 0.25);
-        }
-
-        .btn-action:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(124, 58, 237, 0.35);
-        }
-
-        .hint-text {
-            text-align: center;
-            font-size: 0.825rem;
-            color: #94A3B8;
-            margin-top: 16px;
-        }
-
-        /* Existing academies list */
-        .academy-list {
-            margin-bottom: 20px;
-        }
-
-        .academy-item {
+        /* Academy list item */
+        .t-academy-item {
             display: flex;
             align-items: center;
-            gap: 14px;
-            padding: 14px 16px;
-            background: white;
-            border: 2px solid #e2e8f0;
-            border-radius: 14px;
-            margin-bottom: 10px;
+            gap: var(--sp-3);
+            padding: var(--sp-3) var(--sp-4);
+            background: var(--bg-white);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--sp-2);
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all var(--transition);
         }
 
-        .academy-item:hover {
-            border-color: #7C3AED;
-            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.1);
+        .t-academy-item:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-sm);
         }
 
-        .academy-icon {
-            width: 44px;
-            height: 44px;
-            background: linear-gradient(135deg, #2D9596, #7C3AED);
-            border-radius: 12px;
+        .t-academy-icon {
+            width: 44px; height: 44px;
+            background: linear-gradient(135deg, var(--primary-mid), var(--primary-dark));
+            border-radius: var(--radius-md);
             display: flex;
             align-items: center;
             justify-content: center;
             color: white;
-            font-size: 1.2rem;
+            font-size: var(--text-lg);
             flex-shrink: 0;
         }
 
-        .academy-info {
-            flex: 1;
-        }
-
-        .academy-name {
-            font-weight: 600;
-            color: #1A1A2E;
-            font-size: 0.95rem;
-        }
-
-        .academy-code {
-            font-size: 0.8rem;
-            color: #64748B;
-            font-family: monospace;
-            letter-spacing: 1px;
-        }
-
-        .academy-role {
-            font-size: 0.7rem;
-            padding: 3px 8px;
+        .t-academy-role {
+            font-size: var(--text-xs);
+            padding: 2px var(--sp-2);
             border-radius: 6px;
             font-weight: 600;
         }
 
-        .academy-role.owner {
-            background: rgba(124, 58, 237, 0.1);
-            color: #7C3AED;
-        }
+        .t-academy-role.owner  { background: var(--teacher-pale); color: var(--teacher); }
+        .t-academy-role.teacher { background: var(--primary-pale); color: var(--primary-dark); }
 
-        .academy-role.teacher {
-            background: rgba(45, 149, 150, 0.1);
-            color: #2D9596;
-        }
-
-        .section-title {
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: #64748B;
-            margin-bottom: 12px;
+        /* User bar */
+        .t-user-bar {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: var(--sp-3);
+            padding: var(--sp-3) var(--sp-4);
+            background: var(--primary-pale);
+            border: 1px solid var(--primary-light);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--sp-6);
         }
 
-        .divider-line {
-            display: flex;
-            align-items: center;
-            margin: 24px 0;
-            color: #CBD5E1;
-            font-size: 0.8rem;
+        .t-user-avatar {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: var(--border);
+            object-fit: cover;
         }
 
-        .divider-line::before,
-        .divider-line::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: #e2e8f0;
+        .t-btn-logout {
+            background: none;
+            border: none;
+            color: var(--text-muted-soft);
+            cursor: pointer;
+            font-size: var(--text-lg);
+            padding: var(--sp-2);
+            border-radius: var(--radius-sm);
+            transition: all var(--transition);
         }
 
-        .divider-line::before {
-            margin-right: 12px;
-        }
-
-        .divider-line::after {
-            margin-left: 12px;
-        }
+        .t-btn-logout:hover { color: var(--wrong); background: var(--wrong-pale); }
     </style>
-    <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png">
-    <link rel="apple-touch-icon" href="../favicon.png">
-    <link rel="manifest" href="../manifest.json">
 </head>
 
-<body>
-    <div class="bg-orb bg-orb-1"></div>
-    <div class="bg-orb bg-orb-2"></div>
+<body class="t-auth-body">
+    <div class="t-auth-bg-orb"></div>
+    <div class="t-auth-bg-orb"></div>
 
-    <div class="setup-card">
-        <div class="header">
-            <div class="header-icon">
+    <div class="t-auth-card" style="padding:var(--sp-10) var(--sp-8) var(--sp-8);">
+        <div style="text-align:center; margin-bottom:var(--sp-8);">
+            <div class="t-logo-icon" style="width:56px; height:56px; font-size:1.5rem; border-radius:var(--radius-lg); margin-bottom:var(--sp-4);">
                 <i class="ti ti-building"></i>
             </div>
-            <h1>학원 설정</h1>
-            <p>학원을 만들거나 참여하세요</p>
+            <h1 style="font-size:var(--text-2xl); font-weight:700; color:var(--text-dark); margin-bottom:var(--sp-1);">학원 설정</h1>
+            <p style="font-size:var(--text-sm); color:var(--text-muted);">학원을 만들거나 참여하세요</p>
         </div>
 
         <!-- User info -->
-        <div class="user-bar" id="userBar" style="display:none;">
-            <img id="userAvatar" class="user-avatar" src="" alt="">
-            <div class="user-info">
-                <div class="user-name" id="userName">선생님</div>
-                <div class="user-email" id="userEmail">email@example.com</div>
+        <div class="t-user-bar" id="userBar" style="display:none;">
+            <img id="userAvatar" class="t-user-avatar" src="" alt="">
+            <div style="flex:1;">
+                <div style="font-weight:600; font-size:var(--text-sm); color:var(--text-dark);" id="userName">선생님</div>
+                <div style="font-size:var(--text-xs); color:var(--text-muted);" id="userEmail">email@example.com</div>
             </div>
-            <button class="btn-logout" onclick="logout()" title="로그아웃">
+            <button class="t-btn-logout" onclick="logout()" title="로그아웃">
                 <i class="ti ti-logout"></i>
             </button>
         </div>
 
         <!-- Existing academies (if any) -->
         <div id="existingSection" style="display:none;">
-            <div class="section-title">
+            <div style="font-size:var(--text-sm); font-weight:600; color:var(--text-muted); margin-bottom:var(--sp-3); display:flex; align-items:center; gap:var(--sp-1);">
                 <i class="ti ti-building"></i> 내 학원
             </div>
-            <div class="academy-list" id="academyList"></div>
-            <div class="divider-line">또는 새로 추가</div>
+            <div id="academyList"></div>
+            <div class="t-divider">또는 새로 추가</div>
         </div>
 
         <!-- Tabs: Create / Join -->
-        <div class="tab-group">
-            <button class="tab-btn active" onclick="switchTab('create')">학원 만들기</button>
-            <button class="tab-btn" onclick="switchTab('join')">코드로 참여</button>
+        <div class="t-filter-tabs" style="margin-bottom:var(--sp-6);">
+            <button class="t-filter-tab active" onclick="switchTab('create')">학원 만들기</button>
+            <button class="t-filter-tab" onclick="switchTab('join')">코드로 참여</button>
         </div>
 
         <!-- Create Tab -->
-        <div class="tab-panel active" id="tab-create">
-            <div class="form-group">
-                <label class="form-label">학원 이름</label>
-                <div class="input-wrapper">
-                    <span class="input-icon"><i class="ti ti-building"></i></span>
-                    <input type="text" id="academyName" class="form-input-styled" placeholder="예: TES 어학원" required>
+        <div id="tab-create">
+            <div class="t-form-group">
+                <label class="t-form-label">학원 이름</label>
+                <div class="t-input-wrapper">
+                    <span class="t-input-icon"><i class="ti ti-building"></i></span>
+                    <input type="text" id="academyName" class="t-form-input" placeholder="예: TES 어학원" required>
                 </div>
             </div>
-            <button class="btn-action" onclick="handleCreate()">
+            <button class="t-btn-action" onclick="handleCreate()">
                 <i class="ti ti-plus"></i> 학원 만들기
             </button>
-            <p class="hint-text">생성 후 고유 코드가 발급됩니다</p>
+            <p class="t-hint">생성 후 고유 코드가 발급됩니다</p>
         </div>
 
         <!-- Join Tab -->
-        <div class="tab-panel" id="tab-join">
-            <div class="form-group">
-                <label class="form-label">학원 코드</label>
-                <input type="text" id="academyCode" class="form-input-styled code-input" placeholder="ABC123"
-                    maxlength="6" required>
+        <div id="tab-join" style="display:none;">
+            <div class="t-form-group">
+                <label class="t-form-label">학원 코드</label>
+                <input type="text" id="academyCode" class="t-form-input t-code-input"
+                    style="padding-left:var(--sp-4);" placeholder="ABC123" maxlength="6" required>
             </div>
-            <button class="btn-action" onclick="handleJoin()">
+            <button class="t-btn-action" onclick="handleJoin()">
                 <i class="ti ti-login"></i> 참여하기
             </button>
-            <p class="hint-text">학원 관리자에게 코드를 받으세요</p>
+            <p class="t-hint">학원 관리자에게 코드를 받으세요</p>
         </div>
     </div>
 
-    <!-- Success Modal (after creating academy) -->
-    <div id="successModal"
-        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-         background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); justify-content: center; align-items: center; z-index: 1000;">
-        <div style="background: white; border-radius: 24px; padding: 36px; width: 90%; max-width: 380px; text-align: center;
-                    box-shadow: 0 16px 48px rgba(0,0,0,0.15); animation: slideUp 0.3s ease-out;">
-            <div style="font-size: 3rem; margin-bottom: 16px;">🎉</div>
-            <h2 style="margin-bottom: 8px; color: #1A1A2E;">학원이 생성되었습니다!</h2>
-            <p style="color: #64748B; margin-bottom: 16px;">학원 코드를 학생들에게 공유하세요</p>
-            <div id="newCode" style="font-size: 2rem; font-weight: 800; letter-spacing: 6px; color: #7C3AED;
-                        padding: 16px; background: rgba(124,58,237,0.06); border-radius: 14px; margin-bottom: 20px;
-                        font-family: monospace;"></div>
-            <button onclick="copyCode()" style="width: 100%; padding: 12px; margin-bottom: 10px;
-                    background: rgba(124,58,237,0.08); border: none; border-radius: 12px;
-                    color: #7C3AED; font-weight: 600; cursor: pointer; font-family: 'Noto Sans KR', sans-serif;">
+    <!-- Success Modal -->
+    <div class="t-modal-overlay" id="successModal">
+        <div class="t-modal-card" style="text-align:center;">
+            <div style="font-size:3rem; margin-bottom:var(--sp-4);">🎉</div>
+            <div class="t-modal-title" style="text-align:center;">학원이 생성되었습니다!</div>
+            <div class="t-modal-desc" style="text-align:center;">학원 코드를 학생들에게 공유하세요</div>
+            <div id="newCode" style="font-size:var(--text-2xl); font-weight:800; letter-spacing:6px; color:var(--teacher);
+                        padding:var(--sp-4); background:var(--teacher-pale); border-radius:var(--radius-md); margin-bottom:var(--sp-5);
+                        font-family:monospace;"></div>
+            <button class="t-modal-btn cancel" onclick="copyCode()" style="margin-bottom:var(--sp-2); flex:none; width:100%;">
                 <i class="ti ti-copy"></i> 코드 복사
             </button>
-            <button onclick="goToDashboard()" style="width: 100%; padding: 14px;
-                    background: linear-gradient(135deg, #2D9596, #7C3AED); color: white;
-                    border: none; border-radius: 14px; font-weight: 600; cursor: pointer;
-                    font-family: 'Noto Sans KR', sans-serif; font-size: 1rem;
-                    box-shadow: 0 4px 12px rgba(124,58,237,0.3);">
+            <button class="t-btn-action" onclick="goToDashboard()">
                 대시보드로 이동 →
             </button>
         </div>
@@ -512,7 +188,6 @@
         let currentUser = null;
         let createdAcademy = null;
 
-        // Init
         document.addEventListener('DOMContentLoaded', async () => {
             await new Promise(r => setTimeout(r, 800));
 
@@ -525,7 +200,6 @@
 
             currentUser = session.user;
 
-            // Show user info
             const bar = document.getElementById('userBar');
             bar.style.display = 'flex';
             document.getElementById('userName').textContent =
@@ -539,7 +213,6 @@
                 document.getElementById('userAvatar').style.display = 'none';
             }
 
-            // Load existing academies
             await loadAcademies();
         });
 
@@ -547,20 +220,18 @@
             const { data: academies } = await getMyAcademies();
 
             if (academies && academies.length > 0) {
-                const section = document.getElementById('existingSection');
-                section.style.display = 'block';
+                document.getElementById('existingSection').style.display = 'block';
 
-                const list = document.getElementById('academyList');
-                list.innerHTML = academies.map(ac => `
-                    <div class="academy-item" onclick="selectAcademy('${ac.id}', '${ac.name}', '${ac.code}', '${ac.role}')">
-                        <div class="academy-icon">
+                document.getElementById('academyList').innerHTML = academies.map(ac => `
+                    <div class="t-academy-item" onclick="selectAcademy('${ac.id}', '${ac.name}', '${ac.code}', '${ac.role}')">
+                        <div class="t-academy-icon">
                             <i class="ti ti-building"></i>
                         </div>
-                        <div class="academy-info">
-                            <div class="academy-name">${ac.name}</div>
-                            <div class="academy-code">코드: ${ac.code}</div>
+                        <div style="flex:1;">
+                            <div style="font-weight:600; color:var(--text-dark); font-size:var(--text-sm);">${ac.name}</div>
+                            <div style="font-size:var(--text-xs); color:var(--text-muted); font-family:monospace; letter-spacing:1px;">코드: ${ac.code}</div>
                         </div>
-                        <span class="academy-role ${ac.role}">${ac.role === 'owner' ? '관리자' : '선생님'}</span>
+                        <span class="t-academy-role ${ac.role}">${ac.role === 'owner' ? '관리자' : '선생님'}</span>
                     </div>
                 `).join('');
             }
@@ -571,16 +242,14 @@
             window.location.href = 'dashboard.html';
         }
 
-        // Tab switching
         function switchTab(tab) {
-            document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+            document.querySelectorAll('.t-filter-tab').forEach((btn, i) => {
                 btn.classList.toggle('active', (tab === 'create' && i === 0) || (tab === 'join' && i === 1));
             });
-            document.getElementById('tab-create').classList.toggle('active', tab === 'create');
-            document.getElementById('tab-join').classList.toggle('active', tab === 'join');
+            document.getElementById('tab-create').style.display = tab === 'create' ? 'block' : 'none';
+            document.getElementById('tab-join').style.display = tab === 'join' ? 'block' : 'none';
         }
 
-        // Create academy
         async function handleCreate() {
             const name = document.getElementById('academyName').value.trim();
             if (!name) {
@@ -600,12 +269,10 @@
             createdAcademy = data;
             setCurrentAcademy(data);
 
-            // Show success modal with code
             document.getElementById('newCode').textContent = data.code;
-            document.getElementById('successModal').style.display = 'flex';
+            document.getElementById('successModal').classList.add('active');
         }
 
-        // Join academy
         async function handleJoin() {
             const code = document.getElementById('academyCode').value.trim();
             if (!code || code.length < 6) {
